@@ -1,0 +1,23 @@
+openai>=1.97,<3
+python-dotenv
+pandas
+pyyaml
+tqdm
+mcp
+fastapi
+uvicorn
+python-multipart
+pycryptodome
+zstandard
+Pillow>=10,<13
+opencv-python-headless>=4.10,<5
+pysilk-mod
+# Optional Cursor provider for source-only users: cursor-sdk==0.1.7
+winrt-runtime
+winrt-Windows.UI.Notifications
+winrt-Windows.UI.Notifications.Management
+winrt-Windows.Foundation
+winrt-Windows.Foundation.Collections
+winrt-Windows.Data.Xml.Dom
+winrt-Windows.ApplicationModel
+sqlcipher3==0.6.5

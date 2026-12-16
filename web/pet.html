@@ -1,0 +1,560 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>团团 AI · 微信聊天伙伴</title>
+  <meta name="idle-tuan" content="/static/idle-tuan.webp?v=00d781d12d1c71b7">
+  <meta name="idle-ling" content="/static/idle-ling.webp?v=97d8c2ba7dc39815">
+  <meta name="look-tuan" content="/static/look-tuan.webp?v=01e5e59f6d60e213">
+  <meta name="look-ling" content="/static/look-ling.webp?v=5e76685bb4e53dce">
+  <meta name="stretch-tuan" content="/static/stretch-tuan.webp?v=4bc71c30a6e209e9">
+  <meta name="stretch-ling" content="/static/stretch-ling.webp?v=c3ec3c306cb4a84d">
+  <link rel="icon" type="image/svg+xml" href="/static/pet-icon.svg?v=682fa48b68491410">
+  <!-- Asset versions are SHA-256 prefixes; test_pet_state.cjs verifies they match the shipped files. -->
+  <link rel="stylesheet" href="/static/pet.css?v=295b4b4322f6080c">
+  <script defer src="/static/vendor/vue.global.prod.js?v=c459ba7cc8db65c9"></script>
+  <link rel="stylesheet" href="/static/companions.css?v=9160e47264924a63">
+  <link rel="stylesheet" href="/static/daily.css?v=48962aa9fbb3d434">
+  <link rel="stylesheet" href="/static/history.css?v=fc0062966381751c">
+  <script defer src="/static/vendor/lucide.js?v=857bd2f08ac818c3"></script>
+  <script defer src="/static/companions.js?v=a7628862b8f0fb85"></script>
+  <script defer src="/static/daily.js?v=7ea3da1177a2f2e8"></script>
+  <script defer src="/static/draft-sessions.js?v=a7d7214f09c1514d"></script>
+  <script defer src="/static/history.js?v=6b3774be27ce7c4e"></script>
+  <script defer src="/static/pet.js?v=f0c03c48893d799f"></script>
+  <script defer src="/static/pet-diagnostics.js?v=0a104c6bd63bf37a"></script>
+</head>
+<body>
+<svg class="svg-defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
+  <linearGradient id="bot-shell" x2="0" y2="1"><stop stop-color="#bfc5ff"/><stop offset="1" stop-color="#848fe9"/></linearGradient>
+  <linearGradient id="bot-face" x2="0" y2="1"><stop stop-color="#28356c"/><stop offset="1" stop-color="#17264f"/></linearGradient>
+  <symbol id="pixel-bot" viewBox="0 0 100 108">
+    <g class="bot-antenna"><path d="M48 8h5v15h-5z" fill="#7a84db"/><path d="M45 3h11v10H45z" fill="#c5abff"/><path d="M47 3h5v4h-5z" fill="#f6e9ff"/></g>
+    <path d="M15 36h-7v28h10M85 36h7v28H82" fill="#7e8ad9"/><path d="M9 39h5v16H9M86 39h5v16h-5" fill="#b1c8ff"/>
+    <path d="M25 20h50v5h10v48H75v7H25v-7H15V25h10z" fill="#5e6bc1"/>
+    <path d="M25 20h50v5h8v43h-8v8H25v-8h-8V25h8z" fill="url(#bot-shell)"/>
+    <path d="M27 25h43v4H27zM21 29h5v11h-5z" fill="#e2e5ff"/>
+    <path d="M28 34h44v5h5v23h-5v5H28v-5h-5V39h5z" fill="url(#bot-face)"/>
+
+    <path d="M45 56h4v3h5v-3h3v5H45z" fill="#90d9ee"/><path d="M27 57h7v3h-7zM66 57h7v3h-7z" fill="#c3a6f7" opacity=".7"/>
+    <path d="M34 77h32v18H34z" fill="#a2adef"/><path d="M38 79h24v10H38z" fill="#dce6ff"/><path d="M46 81h8v5h-8z" fill="#8ce0dd"/>
+    <g class="bot-feet" fill="#6f7cd0"><path d="M30 92h16v8H27v-5h3zM54 92h16v3h3v5H54z"/></g>
+    <path d="M24 77h8v14h-6v-6h-2zM68 77h8v8h-2v6h-6z" fill="#a9b6f1"/>
+    <path d="M82 15h4v4h4v4h-4v4h-4v-4h-4v-4h4z" fill="#b7dcff" class="bot-spark"/>
+  </symbol>
+  <symbol id="pixel-bot-eyes" viewBox="0 0 100 108"><g fill="#b9fbff"><path d="M33 43h7v11h-7zM60 43h7v11h-7z"/><path d="M34 43h3v3h-3zM61 43h3v3h-3z" fill="#fff"/></g></symbol>
+  <symbol id="pixel-cat" viewBox="0 0 100 108">
+    <path d="M76 70h9v19h-6v7H65v-9h10z" fill="#d8ac86"/><path d="M27 69h45v24h-7v7H30v-7h-7V76h4z" fill="#f4dcc0"/><path d="M31 82h10v17H28v-7h3zM57 82h10v17H54v-7h3z" fill="#c79778"/>
+    <path d="M23 31h54v7h8v35h-8v8H23v-8h-8V38h8z" fill="#c99b7c"/><path d="M24 32h52v7h7v29h-7v10H24V68h-7V39h7z" fill="#f7e1c6"/><path d="M42 32h16v12H42z" fill="#e5b58e"/><path d="M27 64h9v4h-9zM64 64h9v4h-9z" fill="#edb0ac"/>
+    <path d="M47 61h6v4h-6zM44 67h6v-3h2v3h6v3h-6v-2h-2v2h-6z" fill="#986d67"/><path d="M12 57h11v3H12zM77 57h11v3H77zM12 66h11v3H12zM77 66h11v3H77z" fill="#ba927f"/>
+  </symbol>
+  <symbol id="pixel-cat-ears" viewBox="0 0 100 108"><path d="M20 36V14h9v7h8v7h5v8zM58 36v-8h5v-7h8v-7h9v22z" fill="#c99b7c"/><path d="M24 30V21h5v6h6v5zM65 32v-5h6v-6h5v9z" fill="#f0b7b2"/></symbol>
+  <symbol id="pixel-cat-eyes" viewBox="0 0 100 108"><g fill="#755b58"><path d="M31 49h7v11h-7zM62 49h7v11h-7z"/><path d="M32 49h2v3h-2zM63 49h2v3h-2z" fill="#fff7e8"/></g></symbol>
+  <symbol id="cloud-orb" viewBox="0 0 100 108"><defs><linearGradient id="orb-shell" x2="0" y2="1"><stop stop-color="#eef7e8"/><stop offset="1" stop-color="#bdddcf"/></linearGradient></defs><path d="M16 72C4 60 13 40 28 36C29 19 52 15 62 27C78 22 91 36 86 49C103 64 88 87 73 87H30C18 88 11 80 16 72Z" fill="#95bfb0"/><path d="M18 70C8 57 17 42 31 40C32 24 51 22 61 32C75 26 87 38 82 51C96 65 84 82 71 82H31C21 83 15 77 18 70Z" fill="url(#orb-shell)"/><ellipse cx="32" cy="65" rx="7" ry="3" fill="#edbab8"/><ellipse cx="69" cy="65" rx="7" ry="3" fill="#edbab8"/><path d="M45 66q6 7 12 0" fill="none" stroke="#698f88" stroke-width="3" stroke-linecap="round"/><ellipse cx="34" cy="86" rx="9" ry="4" fill="#acd0c1"/><ellipse cx="66" cy="86" rx="9" ry="4" fill="#acd0c1"/><path d="M28 47q7-14 19-13" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="4" stroke-linecap="round"/></symbol>
+  <symbol id="cloud-orb-eyes" viewBox="0 0 100 108"><g fill="#527d78"><ellipse cx="37" cy="56" rx="3" ry="5"/><ellipse cx="64" cy="56" rx="3" ry="5"/></g></symbol>
+</defs></svg>
+<div id="pet-app" v-cloak>
+<main :class="['pet-app', 'mode-' + mode, { 'native-color-key': nativeSurfaceKeyed, 'is-desk':desk }]">
+  <friend-colors></friend-colors>
+  <section v-if="!desk" class="pet-zone" :style="regionStyle" :class="{ 'pet-hidden': mode === 'panel' }" :aria-hidden="mode === 'panel'" @pointerenter="enterPet" @pointerleave="leavePet">
+    <transition :css="false" @enter="surfaceEnter" @leave="surfaceLeave" @enter-cancelled="surfaceCancelled" @leave-cancelled="surfaceCancelled">
+    <nav v-if="mode === 'menu'" class="hover-menu" aria-label="桌宠菜单">
+      <div class="menu-greeting"><span class="status-dot" :class="{healthy:captureHealthy}" :title="mainStatus"></span><strong>{{petName}}</strong>
+        <button class="pet-mini-action" aria-label="摸摸小伙伴" title="摸摸" @click.stop="playPetGesture('pat')"><ui-icon name="Heart" size="15"></ui-icon></button>
+        <button class="pet-mini-action" aria-label="和小伙伴打招呼" title="打招呼" @click.stop="playPetGesture('wave')"><ui-icon name="Hand" size="15"></ui-icon></button>
+        <button class="pet-mini-action" aria-label="从微信读取" title="从微信读取" @click.stop="openChatReader"><ui-icon name="Database" size="15"></ui-icon></button>
+      </div>
+      <button v-for="tab in menuTabs" :key="tab.id" @click="goTab(tab.id)">
+        <span class="menu-icon"><ui-icon :name="tab.icon" size="17"></ui-icon></span>
+        <span><strong>{{tab.label}}</strong><small>{{tab.id==='today' && signalCount ? signalCount+' 件待查看' : tab.caption}}</small></span>
+        <ui-icon class="menu-arrow" name="ChevronRight" size="15"></ui-icon>
+      </button>
+    </nav>
+    </transition>
+    <button class="pet-button" :class="{'little':petActionAvailable, 'raising':signInfo}" :tabindex="mode === 'panel' ? -1 : 0" :aria-label="'打开' + petName + '聊天伙伴，拖动可移动'" @pointerdown="startDrag" @pointermove="dragMove($event);followPointer($event)" @pointerup="endDrag" @pointercancel="endDrag" @lostpointercapture="endDrag" @click="petClick" @focus="petFocus" @keydown.escape="collapse">
+      <span class="pet-art" :style="skinStyle">
+        <span ref="petGesture" class="pet-gesture" :class="{ 'is-dragging': isPetDragging }">
+          <pet-sprite v-if="effectiveSkin.builtin" :skin-id="effectiveSkin.id" :action="friendAction" :gaze="gaze" :interacting="pointerOver || mode==='menu'" animated></pet-sprite>
+          <img v-else :src="assetUrl(settings.skin_url || effectiveSkin.url)" :alt="petName" draggable="false" @error="skinFailed = true">
+        </span>
+      </span>
+      <transition name="raise">
+        <span v-if="signInfo" class="pet-sign" :class="{urgent:signInfo.kind!=='reply'}" aria-live="polite">{{signCaption}}</span>
+      </transition>
+      <span v-if="!signInfo && signalCount && !noInterruptions" class="pet-badge" :title="signalCount+' 条待跟进'">{{badge(signalCount)}}</span>
+      <span v-else-if="!signInfo && gestureText" class="pet-reaction" aria-live="polite">{{gestureText}}</span>
+      <span class="pet-shadow"></span><span class="pet-name">{{ petName }} <ui-icon v-if="noInterruptions" name="MoonStar" size="11"></ui-icon><span v-else class="status-dot" :class="{ healthy: captureHealthy }"></span></span><span class="balance-slot" aria-hidden="true"></span>
+    </button>
+    <button v-if="balanceLabel" class="pet-balance" :tabindex="mode === 'panel' ? -1 : 0" :title="balanceTitle" aria-label="查看 AI 余额和设置" @click.stop="showAISettings">{{ balanceLabel }}</button>
+  </section>
+
+  <transition :css="false" @enter="surfaceEnter" @leave="surfaceLeave" @enter-cancelled="surfaceCancelled" @leave-cancelled="surfaceCancelled">
+  <section v-if="mode === 'panel'" class="companion-panel" aria-label="团团 AI 聊天工作台">
+    <nav v-if="desk" class="sidebar" aria-label="侧栏" :inert="!!snoozeItem">
+      <div class="side-name"><img src="/static/pet-icon.svg?v=682fa48b68491410" alt=""><strong>团团 AI</strong></div>
+      <button v-for="tab in navTabs" :key="tab.id" :class="{active:activeTab===tab.id}" @click="goTab(tab.id)">
+        <ui-icon :name="tab.icon" size="19"></ui-icon>{{tab.label}}
+        <span v-if="tab.id==='today' && pendingCount" class="count">{{badge(pendingCount)}}</span>
+      </button>
+      <div class="side-foot">
+        <button v-if="showHistory" :class="{active:activeTab==='history'}" @click="openHistory()" title="搜索全部历史"><ui-icon name="History" size="18"></ui-icon>本机历史</button>
+        <button v-if="activeTab!=='today' && activeTab!=='settings'" class="side-friend" @click="showPreferences('appearance')" title="换一个小伙伴"><pet-sprite v-if="effectiveSkin.builtin" :skin-id="effectiveSkin.id" :action="friendAction" animated></pet-sprite><img v-else :src="assetUrl(effectiveSkin.url)" :alt="petName"></button>
+        <button class="side-credits" @click="showAISettings" :title="balanceTitle"><ui-icon name="Sparkles" size="15"></ui-icon>{{balanceLabel || 'AI 服务'}}</button>
+        <button class="legacy" @click="openChatReader"><ui-icon name="Database" size="17"></ui-icon>从微信读取<ui-icon name="ArrowUpRight" size="14"></ui-icon></button>
+        <button :class="{active:activeTab==='settings'}" @click="goTab('settings')"><ui-icon name="Settings" size="18"></ui-icon>设置</button>
+      </div>
+    </nav>
+    <div class="panel-workspace" :inert="!!snoozeItem">
+    <header class="panel-header">
+      <div class="brand drag-handle" @pointerdown="!desk && startDrag($event)" @pointermove="dragMove" @pointerup="endDrag" @pointercancel="endDrag" @lostpointercapture="endDrag">
+        <img v-if="activeTab==='today' || activeTab==='settings'" class="app-logo" src="/static/pet-icon.svg?v=682fa48b68491410" alt="">
+        <pet-sprite v-else-if="effectiveSkin.builtin" :skin-id="effectiveSkin.id" :action="friendAction" :animated="!desk && friendAction!=='idle'"></pet-sprite>
+        <img v-else :src="assetUrl(effectiveSkin.url)" :alt="petName">
+        <div><h1>{{currentTab.label}}</h1><span><i class="status-dot" :class="{healthy:captureHealthy}"></i>{{mainStatus}}</span></div>
+        <ui-icon v-if="!desk" name="GripVertical" class="drag-dots" size="15"></ui-icon>
+      </div>
+      <button class="icon-button" title="刷新消息" aria-label="刷新消息" :disabled="refreshBusy" @click="refresh(true)"><ui-icon name="RefreshCw" :class="{rotating:refreshBusy}" size="17"></ui-icon></button>
+      <button class="icon-button" :title="currentSignSetting" aria-label="提醒设置" @click="showPreferences()"><ui-icon :name="noInterruptions?'BellOff':'Bell'"></ui-icon></button>
+      <button class="icon-button small-settings" title="设置" aria-label="设置" @click="goTab('settings')"><ui-icon name="Settings"></ui-icon></button>
+      <button v-if="canOpenDesk" class="icon-button" title="打开完整工作台" aria-label="打开完整工作台" :disabled="openingDesk" @click="openDesk"><ui-icon name="Maximize2" size="16"></ui-icon></button>
+      <button v-if="!desk" class="icon-button" title="收起为桌宠" aria-label="收起为桌宠" @click="collapse"><ui-icon name="Minus"></ui-icon></button>
+    </header>
+    <button class="notice-strip" v-if="signInfo && !signInfo.preview && activeTab!=='today'" @click="openReminder(signInfo.key)"><ui-icon name="BellRing" size="16"></ui-icon>{{signCaption}}<span>去看一下</span></button>
+    <history-view v-if="activeTab==='history' && showHistory" ref="library" :state="liveState.history" :request="request" :initial="historyStart" :initial-room="historyRoom" @back="openTab(historyBack)" @refresh="refresh(true)" @reader="openChatReader"></history-view>
+    <section v-else-if="activeTab==='today'" class="page today-page">
+      <button v-if="showHistory && (historyBusy || ['empty','partial','error'].includes(liveState.history.stage))" class="history-banner" @click="openHistory()">
+        <ui-icon :name="historyBusy?'LoaderCircle':'Database'" size="16" :class="{rotating:historyBusy}"></ui-icon><span>{{historyStatus}}</span>
+        <span>{{liveState.history.stage==='empty'?'去导入':'查看'}}</span><ui-icon name="ChevronRight" size="14"></ui-icon>
+      </button>
+      <div class="inbox-head">
+        <div class="greeting">
+          <div>
+            <span class="intro-label">{{firstLibrary ? '初次使用' : inboxError ? '连接状态' : '最近 48 小时'}}</span>
+            <h2>{{pendingTitle}}</h2>
+            <button class="muted-link" @click="showPreferences()"><ui-icon :name="noInterruptions?'MoonStar':'Bell'" size="13"></ui-icon>{{currentSignSetting}}<ui-icon name="ChevronRight" size="13"></ui-icon></button>
+          </div>
+          <button class="hello-art" title="摸摸小伙伴" aria-label="摸摸小伙伴" @click="act('pat')">
+            <span class="art-star"></span><span class="art-star tiny-star"></span>
+            <pet-sprite v-if="effectiveSkin.builtin" :skin-id="effectiveSkin.id" :action="friendAction" animated></pet-sprite>
+            <img v-else :src="assetUrl(effectiveSkin.url)" :alt="petName">
+            <span v-if="scenery==='sign'" class="pet-sign">提醒到啦</span>
+          </button>
+        </div>
+        <div class="day-actions">
+          <button class="quick-paste" @click="openPaste"><ui-icon name="ClipboardPaste"></ui-icon><span><strong>粘贴一句</strong><small>起草或理解含义</small></span><ui-icon name="ArrowUpRight" size="15"></ui-icon></button>
+          <button v-if="firstLibrary" @click="showPreferences('sync')"><ui-icon name="FolderOpen"></ui-icon><span><strong>设置同步</strong><small>启动时补齐新记录</small></span><ui-icon name="ChevronRight" size="16"></ui-icon></button>
+          <button v-else @click="goTab('recent')"><ui-icon name="MessagesSquare"></ui-icon><span><strong>看会话</strong><small>{{!fileLibrary && totalUnread ? '微信未读 '+badge(totalUnread)+' 条':'查找最近的聊天'}}</small></span><ui-icon name="ChevronRight" size="16"></ui-icon></button>
+        </div>
+      </div>
+      <div class="inbox-main">
+        <div class="inbox-list-col">
+          <div class="list-tabs" role="group" aria-label="待跟进筛选">
+            <button v-for="[key,label] in inboxSections" :key="key" :aria-pressed="key===inboxSection" :class="{active:key===inboxSection}" @click="chooseList(key)">{{label}}<small>{{sectionCounts[key]}}</small></button>
+            <button class="search-toggle" @click="inboxSearch=''; $refs.inboxFind.hidden=!$refs.inboxFind.hidden; $refs.filterBox.focus()" aria-label="搜索待跟进"><ui-icon name="Search" size="16"></ui-icon></button>
+          </div>
+          <div ref="inboxFind" hidden><label class="search-box"><ui-icon name="Search" size="16"></ui-icon><input ref="filterBox" v-model="inboxSearch" placeholder="按人、群名或原话搜索" @input="inboxLimit=20"><button v-if="inboxSearch" @click="inboxSearch=''" aria-label="清空搜索"><ui-icon name="X" size="15"></ui-icon></button></label></div>
+          <div class="scroll-area inbox-list" ref="items">
+            <div v-if="inboxError" class="inline-error" role="alert">{{inboxError}}<button @click="refresh(true)">重新检查</button></div>
+            <div v-else-if="syncUncertain && !fileLibrary" class="sync-tip">
+              <span>{{syncCatchingUp?'正在补齐历史，列表会自动更新。':'同步不完整，待回可能有遗漏。'}}</span><button @click="showPreferences('sync')">{{syncCatchingUp?'查看进度':'检查同步'}}</button>
+            </div>
+            <div v-if="!inboxLoaded && (refreshBusy || loadingInbox)" class="empty-state"><span class="loading-orb"></span><p>正在核对最近消息…</p></div>
+            <article v-for="row in visibleItems.slice(0,inboxLimit)" :key="row.token" class="follow-card" :class="{chosen:itemInFocus?.token===row.token}">
+              <button class="follow-main" @click="desk && $refs.detailPane?.offsetWidth ? activeItem=row.key : openItem(row)" :disabled="!!loadingTarget">
+                <span class="avatar"><img v-if="avatar(itemAvatar(row))" :key="avatarKey(itemAvatar(row))" :src="avatar(itemAvatar(row))" alt="" loading="lazy" @error="failAvatar(itemAvatar(row))"><span v-else>{{initials(itemName(row))}}</span></span>
+                <span class="follow-body">
+                  <span class="conversation-title"><strong>{{itemName(row)}}</strong><small>{{briefTime(row.occurred)}}</small></span>
+                  <small v-if="!row.private" class="group-label">{{itemGroup(row)}}</small>
+                  <span class="follow-excerpt">{{row.excerpt || '媒体消息'}}</span>
+                  <span class="reason" :class="{priority:row.status==='due'||row.priority==='important',delayed:row.status==='later'}"><ui-icon :name="row.due?'Clock3':row.manual?'Bookmark':row.private?'MessageCircle':'AtSign'" size="13"></ui-icon>{{itemLine(row)}}</span>
+                </span>
+              </button>
+              <div class="item-buttons">
+                <button v-if="row.status!=='done'" class="pill main-pill" @click="openItem(row,'draft')" :disabled="!!loadingTarget"><ui-icon name="Sparkles" size="14"></ui-icon>帮我回</button>
+                <button v-if="row.status!=='done'" class="pill" @click="askLater(row)" :disabled="actionBusy"><ui-icon name="Clock3" size="14"></ui-icon>{{row.status==='later'?'改时间':'稍后'}}</button>
+                <button class="pill finish" @click="updateItem(row,row.status==='done'?'restore':'done')" :disabled="actionBusy"><ui-icon :name="row.status==='done'?'RotateCcw':'Check'" size="14"></ui-icon>{{row.status==='done'?'恢复':'已处理'}}</button>
+                <button v-if="row.status==='done' && row.manual" class="pill" @click="updateItem(row,'remove')">移除标记</button>
+                <button v-if="row.status==='done'" class="pill" @click="openItem(row)">查看原话</button>
+              </div>
+            </article>
+            <button v-if="visibleItems.length>inboxLimit" class="older-button" @click="inboxLimit+=20">查看更多</button>
+            <div v-if="firstLibrary && !visibleItems.length && inboxSection==='open' && !inboxSearch" class="empty-state done-state">
+              <span class="empty-icon"><ui-icon name="MessagesSquare" size="25"></ui-icon></span>
+              <strong>把需要回复的消息放在这里</strong>
+              <p>批量导入自己的聊天数据库或导出文件。想先试试，也可以粘贴一段原文。</p>
+              <button class="primary" @click="openChatReader"><ui-icon name="Database" size="16"></ui-icon>从微信读取</button>
+              <button class="text-button" @click="openHistory()">导入聊天记录</button>
+            </div>
+            <div v-else-if="!loadingInbox && !refreshBusy && !visibleItems.length && !inboxError && syncUncertain && inboxSection==='open' && !inboxSearch" class="empty-state done-state">
+              <span class="empty-icon"><ui-icon name="ClipboardPaste" size="25"></ui-icon></span>
+              <strong>{{syncCatchingUp || historyBusy ? '整理好后会自动显示待回' : '暂时无法确认是否漏回'}}</strong>
+              <p>有急着回的话，可以先粘贴消息起草。</p>
+              <button class="text-button" @click="openPaste">粘贴一句<ui-icon name="ChevronRight" size="14"></ui-icon></button>
+            </div>
+            <div v-else-if="!loadingInbox && !refreshBusy && !visibleItems.length && !inboxError" class="empty-state done-state">
+              <span class="empty-icon"><ui-icon :name="inboxSection==='later'?'AlarmClock':inboxSearch?'Search':'CheckCheck'" size="25"></ui-icon></span>
+              <strong>{{inboxSearch?'没有匹配的消息':inboxSection==='later'?'暂时没有定时提醒':inboxSection==='done'?'还没有标记过已处理':inbox.length?'当前没有其他待回':'暂时没有发现漏回'}}</strong>
+              <p>{{inboxSearch?'可以试试微信名或消息中的关键词。':inboxSection==='open'?'私聊里的问句、请求和群里提到你的消息会出现在这里。':inboxSection==='later'?'在会话里点一条消息，再选“稍后提醒”。':'手动处理的消息可以从这里恢复。'}}</p>
+              <button v-if="inboxSection==='open' && !inboxSearch" class="text-button" @click="previewSignal">试一下提醒<ui-icon name="ChevronRight" size="14"></ui-icon></button>
+              <p v-if="signPreviewStatus" class="subtle">{{signPreviewStatus}}</p>
+            </div>
+          </div>
+        </div>
+        <aside class="detail-pane scroll-area" ref="detailPane">
+          <template v-if="itemInFocus">
+            <div class="detail-title"><span class="avatar large"><img v-if="avatar(itemAvatar(itemInFocus))" :src="avatar(itemAvatar(itemInFocus))" alt="" @error="failAvatar(itemAvatar(itemInFocus))"><span v-else>{{initials(itemName(itemInFocus))}}</span></span>
+              <div><h2>{{itemName(itemInFocus)}}</h2><small>{{itemGroup(itemInFocus) || '私聊'}} · {{briefTime(itemInFocus.occurred,true)}}</small></div></div>
+            <p class="quote-detail">{{itemInFocus.excerpt}}</p>
+            <h3>{{itemLine(itemInFocus)}}</h3><p class="subtle">{{explainItem(itemInFocus)}}</p>
+            <div class="button-pair"><button class="primary" @click="openItem(itemInFocus,'draft')"><ui-icon name="Sparkles"></ui-icon>帮我回</button>
+              <button class="secondary" @click="openItem(itemInFocus,'meaning')"><ui-icon name="Quote"></ui-icon>理解含义</button></div>
+            <div class="detail-links"><button @click="openItem(itemInFocus)">查看原对话</button><button @click="openItem(itemInFocus,'profile')">看人物画像</button></div>
+            <div class="item-buttons"><button class="pill" @click="askLater(itemInFocus)"><ui-icon name="Clock3" size="15"></ui-icon>稍后提醒</button><button class="pill" @click="updateItem(itemInFocus,itemInFocus.status==='done'?'restore':'done')"><ui-icon name="Check" size="15"></ui-icon>{{itemInFocus.status==='done'?'恢复':'已处理'}}</button></div>
+            <p class="privacy-hint"><ui-icon name="ShieldCheck" size="15"></ui-icon>待回由本机筛选。点生成后才会将相关上下文交给你配置的 AI。</p>
+          </template>
+          <div v-else class="empty-state">
+            <ui-icon name="ClipboardPaste" size="26"></ui-icon><strong>手边有一句难回的话？</strong><p>直接粘贴对方的消息，不需要先选会话。</p>
+            <button class="primary" @click="openPaste">粘贴消息</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section v-else-if="activeTab==='recent'" class="page recent-page" :class="{reading:showConversation && selectedKey}">
+      <div class="conversations">
+        <div class="search-line"><label class="search-box"><ui-icon name="Search" size="16"></ui-icon>
+          <input ref="searchBox" v-model="search" @input="peopleLimit=36" placeholder="搜索会话或最近一句" aria-label="搜索会话或联系人">
+          <button v-if="search" @click="search=''" aria-label="清空"><ui-icon name="X" size="15"></ui-icon></button><kbd v-else-if="desk">Ctrl K</kbd>
+        </label><button v-if="!fileLibrary" class="pill" :class="{selected:onlyUnread}" @click="onlyUnread=!onlyUnread;peopleLimit=36">未读<span v-if="totalUnread">{{badge(totalUnread)}}</span></button></div>
+        <div class="list-hint"><small>近 7 天 · {{chatList.length}} 个会话</small>
+          <button v-if="showHistory" class="text-button" @click="openHistory()"><ui-icon name="History" size="14"></ui-icon>全部历史</button>
+          <button class="text-button" @click="openPaste"><ui-icon name="ClipboardPaste" size="14"></ui-icon>粘贴消息</button>
+        </div>
+        <div class="scroll-area conversation-list">
+          <p v-if="error" class="inline-error" role="alert">{{error}} <button @click="refresh(true)">重试</button></p>
+          <div v-if="loadingPeople && !people.length" class="empty-state"><span class="loading-orb"></span><p>正在读取会话…</p></div>
+          <button v-for="person in chatList.slice(0,peopleLimit)" :key="person.id || person.key" class="conversation-row" :class="{chosen:showConversation && person.key===selectedKey}" @click="userOpenChat(person)">
+            <span class="avatar"><img v-if="avatar(person)" :key="avatarKey(person)" :src="avatar(person)" alt="" loading="lazy" @error="failAvatar(person)"><span v-else>{{ initials(personName(person)) }}</span></span>
+            <span class="conversation-copy">
+              <span class="conversation-title"><strong>{{personName(person)}}</strong><ui-icon v-if="person.is_pinned && person.wechat_state_available" class="pin-tag" name="Pin" size="13"></ui-icon><small>{{briefTime(previews[person.key]?.time)}}</small></span>
+              <span class="conversation-preview"><span>{{previews[person.key]?.content || '暂时没有采集到消息正文'}}</span>
+                <span v-if="unread(person)>0" class="unread-badge" :aria-label="unread(person)+'条微信未读'">{{badge(unread(person))}}</span>
+              </span>
+            </span>
+          </button>
+          <button v-if="chatList.length>peopleLimit" class="older-button" @click="peopleLimit+=36">更多会话</button>
+          <div v-if="!loadingPeople && !chatList.length" class="empty-state"><span class="empty-icon"><ui-icon name="MessagesSquare" size="23"></ui-icon></span>
+            <strong>{{search?'没有找到这个会话':onlyUnread?'当前没有可显示的未读消息':'暂时没有聊天记录'}}</strong>
+            <p>{{search?'试试微信名称、备注或最近一句话。':fileLibrary?'这里显示最近 7 天的消息，更早的聊天可以在本机历史里查找。':onlyUnread?'未读数以当前可同步的微信数据为准。':'请确认电脑微信已登录，或直接粘贴一句试试。'}}</p>
+            <button v-if="fileLibrary" class="text-button" @click="openHistory()">{{firstLibrary?'导入聊天记录':'去本机历史'}}</button>
+            <button v-else class="text-button" @click="showPreferences('sync')">查看同步状态</button>
+          </div>
+        </div>
+      </div>
+      <div class="thread">
+        <template v-if="showConversation && selectedKey">
+          <div class="chat-heading">
+            <button v-if="originTab==='today' || !desk" class="icon-button" @click="originTab==='today'?goTab('today'):backToList()" aria-label="返回列表"><ui-icon name="ChevronLeft"></ui-icon></button>
+            <span class="avatar small"><img v-if="currentConversation && avatar(currentConversation)" :key="avatarKey(currentConversation)" :src="avatar(currentConversation)" alt="" @error="failAvatar(currentConversation)"><span v-else>{{initials(currentTitle)}}</span></span>
+            <div><strong>{{currentTitle}}</strong><small>{{!selectedId?'身份待确认':isGroup?'群聊 · 点消息选中发言人':'私聊'}}</small></div>
+            <button class="icon-button" :disabled="!selectedSenderId" @click="goProfile(selectedSenderId)" title="查看人物画像" aria-label="查看人物画像"><ui-icon name="ContactRound"></ui-icon></button>
+            <button class="icon-button" @click="markSelected" title="稍后提醒" aria-label="稍后提醒"><ui-icon name="AlarmClock"></ui-icon></button>
+          </div>
+          <p v-if="error" class="inline-error" role="alert">{{error}}</p>
+          <p v-if="readNote && unread(currentConversation)>0" class="read-note" role="status">{{readNote}}</p>
+          <div ref="messages" class="scroll-area messages">
+            <button v-if="hasMore" class="older-button" :disabled="loadingMessages" @click="loadMessages(true)">查看更早的消息</button>
+            <div v-if="loadingMessages && !messages.length" class="empty-state"><span class="loading-orb"></span><p>正在读取这个会话…</p></div>
+                      <article v-for="message in messages" :key="message.page_key || message.message_id" class="message-row" :data-mid="message.message_id" :class="{ mine: message.is_self === true || message.is_mine, selected: selectedSenderId===message.sender_id && selectedMessageIds.includes(message.message_id) }">
+            <span class="avatar tiny"><img v-if="avatar(message, true)" :key="avatarKey(message, true)" :src="avatar(message, true)" alt="" loading="lazy" @error="failAvatar(message, true)"><span v-else>{{ initials(personName(message)) }}</span></span>
+            <div class="message-main"><div class="message-meta"><span>{{ personName(message) }}</span><time>{{ time(message.time) }}</time></div>
+              <div class="bubble" role="button" tabindex="0" :aria-pressed="selectedSenderId===message.sender_id && selectedMessageIds.includes(message.message_id)" @click="toggleMessage(message)" @keydown.enter="toggleMessage(message)" @keydown.space.prevent="toggleMessage(message)">
+                <template v-if="mediaKind(message)"><div v-if="openedMedia[mediaKey(message)] && !failedMedia[mediaKey(message)]" class="media-preview" @click.stop><img v-if="mediaKind(message) === 'image'" :src="assetUrl(message.media_url)" alt="聊天图片" @error="failMedia(message)"><video v-else-if="mediaKind(message) === 'video'" :src="assetUrl(message.media_url)" controls preload="metadata" @error="failMedia(message)"></video><audio v-else :src="assetUrl(message.media_url)" controls preload="metadata" @error="failMedia(message)"></audio></div><button v-else-if="message.media_url && !failedMedia[mediaKey(message)]" class="attachment-button" @click.stop="openMedia(message)">{{ mediaKind(message) === 'image' ? '▧ 查看图片' : mediaKind(message) === 'video' ? '▷ 播放视频' : '♪ 播放语音' }}</button><span v-else class="subtle">原件未下载或未采集</span><button v-if="message.message_id" class="text-button" :disabled="mediaResults[mediaKey(message)]?.busy" @click.stop="recognize(message)">{{ mediaResults[mediaKey(message)]?.busy ? '识别中…' : '本地提取内容' }}</button><p v-if="mediaResults[mediaKey(message)]" class="media-transcript">{{ mediaResults[mediaKey(message)].text }}</p></template>
+                <p v-else>{{ message.content || '暂无消息正文' }}</p><span v-if="message.is_partial" class="message-limit">仅会话摘要，不能作为完整原文</span><span v-if="!message.sender_id" class="message-limit">身份尚未确认</span>
+              </div>
+            </div>
+          </article>
+            <div v-if="!loadingMessages && !messages.length" class="empty-state"><ui-icon name="MessageCircle" size="25"></ui-icon><strong>还没有采集到正文</strong><p>微信未读和正文分别更新，暂时可用粘贴模式。</p><button class="secondary" @click="openPaste">粘贴一句</button></div>
+          </div>
+          <button v-if="hasNewer || unseenUpdates" class="go-latest" @click="latestThread"><ui-icon name="ArrowDown" size="14"></ui-icon>回到最新</button>
+          <div class="selection-toolbar">
+            <span v-if="selectedMessageIds.length">已选 {{selectedMessageIds.length}} 条</span><span v-else>点选原话</span>
+            <button class="secondary small-button" :disabled="!messages.length" @click="useMessages();switchKind('meaning')"><ui-icon name="Quote" size="15"></ui-icon>理解含义</button>
+            <button class="primary small-button" :disabled="!messages.length" @click="useMessages()"><ui-icon name="Sparkles" size="15"></ui-icon>帮我回</button>
+          </div>
+        </template>
+        <div v-else class="empty-state thread-empty">
+          <span class="empty-icon"><ui-icon name="MessageCircle" size="24"></ui-icon></span>
+          <strong>选择一个会话</strong><p>点选对方的原话后，可以起草回复、理解含义或设置提醒。</p>
+          <button class="secondary" @click="openPaste">直接粘贴消息</button>
+        </div>
+      </div>
+    </section>
+    <section v-else-if="activeTab==='reply'" class="page scroll-area tool-page assistant-page" ref="page">
+      <div class="draft-form" ref="draftForm">
+        <div class="segmented input-source">
+          <button :class="{active:!pasteMode}" @click="switchInput(false)"><ui-icon name="MessagesSquare" size="15"></ui-icon>从会话选</button>
+          <button :class="{active:pasteMode}" @click="switchInput(true)"><ui-icon name="ClipboardPaste" size="15"></ui-icon>粘贴原话</button>
+        </div>
+        <div v-if="pasteMode" class="paste-box">
+          <div class="form-label"><strong>对方的原话</strong><button class="text-button" @click="clearPaste" :disabled="!pasteText">清空</button></div>
+          <textarea ref="pasted" aria-label="对方的原话" v-model="pasteText" rows="4" maxlength="4000" placeholder="把微信里的消息粘贴到这里，也可以手动输入…" @input="invalidatePaste(true)"></textarea>
+          <p class="privacy-hint"><ui-icon name="ShieldCheck" size="14"></ui-icon>只使用你填写的内容，不读取其他聊天和画像。</p>
+        </div>
+        <template v-else>
+                <person-picker :items="people" :model-value="selectedKey" identity-key="key" label="这次和谁聊" placeholder="选择会话" :name-for="personName" :source-for="personSource" :search-for="personSearchText" :avatar-for="personAvatar" :avatar-key-for="personAvatarKey" :fail-avatar="failPersonAvatar" @update:model-value="selectConversation"></person-picker>
+      <person-picker v-if="isGroup || selectedOthers.length > 1" v-model="selectedSenderId" :items="selectedOthers" :label="isGroup ? '关注哪位群成员' : '理解谁的发言'" :busy="loadingMembers" :name-for="personName" :source-for="personSource" :search-for="personSearchText" :avatar-for="personAvatar" :avatar-key-for="personAvatarKey" :fail-avatar="failPersonAvatar" @change="memberChanged"></person-picker>
+          <div v-if="selectedId && selectedSenderId" class="quoted-selection">
+            <div><strong>{{selectedMessageIds.length?'已选 '+selectedMessageIds.length+' 条原话':'对方最近的发言'}}</strong><button class="text-button" @click="viewQuote(selectedMessageIds[0])">看原对话<ui-icon name="ChevronRight" size="14"></ui-icon></button></div>
+            <p>{{originalSelection || '将按当前人物和时间范围查找发言'}}</p>
+          </div>
+          <button v-else-if="selectedId" class="choose-messages" @click="activeTab='recent'; showConversation=true">从会话中点选具体的人和消息</button>
+          <div class="context-line"><span>参考最近</span><select v-model.number="contextDays" aria-label="回复上下文天数" @change="contextChanged"><option v-for="day in 7" :key="day" :value="day">{{day}} 天</option></select><span>的聊天</span>
+            <button v-if="selectedSenderId" @click="goProfile(selectedSenderId)" class="text-button">人物画像<ui-icon name="ChevronRight" size="13"></ui-icon></button>
+          </div>
+        </template>
+        <div class="segmented goal-toggle"><button :class="{active:currentMode==='reply'}" @click="switchKind('reply')">帮我回复</button><button :class="{active:currentMode==='meaning'}" @click="switchKind('meaning')">理解含义</button></div>
+        <div class="hint-chips" role="group" :aria-label="currentMode==='reply'?'这次怎么回':'这次想知道什么'">
+          <button v-for="hint in draftChoices" :key="hint" :disabled="currentBusy" :aria-pressed="(currentHint||'自动')===hint" :class="{active:(currentHint||'自动')===hint}" @click="applyIntention(hint)">{{hint}}</button>
+        </div>
+        <label class="field-label">
+          <input v-if="pasteMode" v-model="pasteInstruction" @input="invalidatePaste()" :placeholder="currentMode==='reply'?'补一句你的想法，比如想去，时间还没定':'你想弄明白什么？（选填）'" aria-label="补充意图" maxlength="1000">
+          <input v-else v-model="inputText" @input="changeAiMode(false)" :placeholder="currentMode==='reply'?'补一句你的想法，比如想去，时间还没定':'你想弄明白什么？（选填）'" aria-label="补充意图" maxlength="2000">
+        </label>
+        <button class="primary wide" :disabled="!canGenerate" @click="analyze()">
+          <ui-icon :name="currentBusy?'LoaderCircle':'Sparkles'" :class="{rotating:currentBusy}" size="17"></ui-icon>
+          {{generationLabel}}<kbd v-if="desk">Ctrl ↵</kbd>
+        </button>
+        <p class="privacy-hint"><ui-icon name="ShieldCheck" size="14"></ui-icon>生成和换说法会调用所选 AI。草稿由你决定是否发送。</p>
+        <p v-if="currentBusy" class="status-note">{{pasteMode?'正在斟酌用词…':(aiJob?.stage || '正在结合上下文起草…')}} 可以先查看其他会话。</p>
+        <div v-if="currentProblem" class="inline-error" role="alert">{{currentProblem}}<div>
+          <button v-if="draftRetry && !pasteMode" @click="retryDraftRead">重新读取结果</button>
+          <button @click="showAISettings">检查 AI 服务</button></div></div>
+      </div>
+      <div class="draft-output">
+        <article v-if="currentResult" ref="result" class="result-card generated">
+          <button v-if="!pasteMode && selectedMember && draftQuote" class="draft-quote" @click="viewQuote(draftAnchors[0])" aria-label="查看这条消息的原对话">
+            <span class="avatar tiny"><img v-if="personAvatar(selectedMember)" :key="personAvatarKey(selectedMember)" :src="personAvatar(selectedMember)" alt="" @error="failPersonAvatar(selectedMember)"><span v-else>{{ initials(personName(selectedMember)) }}</span></span>
+            <span class="quote-body"><strong>{{personName(selectedMember)}}<template v-if="isGroup"> · {{currentTitle}}</template></strong><span>{{draftQuote}}</span></span>
+            <ui-icon name="ChevronRight" size="15"></ui-icon>
+          </button>
+          <p v-if="draftStale" class="sync-tip">对方又发了消息，复制前请核对最新对话。</p>
+          <template v-if="currentMode==='reply'">
+            <div class="result-heading"><h2>{{currentResult.reply_blocked?'这版需要再看看':'可以这样回'}}</h2><button class="text-button" :disabled="!canGenerate" @click="analyze(true)"><ui-icon name="RefreshCw" size="14" :class="{rotating:currentBusy}"></ui-icon>{{currentBusy?'正在想…':'换个说法'}}</button></div>
+            <p v-if="voiceLabel" class="voice-label">{{voiceLabel}}</p>
+            <textarea class="suggested-reply" :value="draftText" :readonly="currentBusy" @input="writeDraft($event.target.value)" rows="3" placeholder="编辑草稿…" aria-label="编辑草稿"></textarea>
+            <p v-if="currentNote" class="draft-note" role="status">{{currentNote}}</p>
+            <div class="reply-actions">
+              <button class="primary copy-button" :disabled="!draftText.trim()" @click="copy(draftText)"><ui-icon :name="copiedText===draftText?'Check':'Copy'" size="16"></ui-icon>{{copiedText===draftText && copiedText?'已复制':'复制草稿'}}</button>
+              <button v-if="currentUndo" class="text-button" :disabled="currentBusy" @click="undoReply">还原上版</button>
+              <button v-if="!pasteMode && threadTask" class="secondary" @click="updateItem(threadTask,'done')">标为已处理</button>
+            </div>
+            <div v-for="(reply,i) in draftOptions" :key="i" class="alternative">
+              <p><small v-if="replyLabel(reply)">{{replyLabel(reply)}} · </small>{{replyText(reply)}}</p>
+              <button :disabled="currentBusy || !replyText(reply)" @click="adoptReply(replyText(reply))">采用</button>
+            </div>
+            <details v-if="currentResult.style_notes" class="voice-source"><summary>为什么这样回</summary><p class="subtle">{{readable(currentResult.style_notes)}}</p></details>
+          </template>
+          <template v-else>
+            <h2>一种可能的理解</h2>
+            <p>{{currentResult.likely_meaning || currentResult.literal_meaning}}</p>
+            <div v-if="currentResult.alternative_readings?.length" class="evidence-box"><strong>也可能是</strong><p>{{readable(currentResult.alternative_readings)}}</p></div>
+            <div v-if="currentResult.evidence_and_uncertainty" class="evidence-box"><strong>依据与不确定性</strong><p>{{readable(currentResult.evidence_and_uncertainty)}}</p></div>
+            <div v-if="currentResult.expected_action" class="evidence-box"><strong>对方可能在等什么</strong><p>{{readable(currentResult.expected_action)}}</p></div>
+            <p v-if="voiceLabel" class="voice-label">{{voiceLabel}}</p>
+            <div v-for="(reply,i) in currentResult.reply_options || currentResult.suggested_replies || []" :key="i" class="alternative"><p><small v-if="replyLabel(reply)">{{replyLabel(reply)}} · </small>{{replyText(reply)}}</p><button :disabled="!replyText(reply)" @click="copy(replyText(reply))">复制</button></div>
+            <p class="subtle">这是对语境的推测，无法确定对方的真实意图。</p>
+          </template>
+          <p v-if="currentResult.safety_note && !currentNote" class="draft-note" role="status">{{readable(currentResult.safety_note)}}</p>
+          <div v-if="currentResult.context" class="context-summary">{{currentResult.context.days}} 天内 · 上下文 {{currentResult.context.message_count}} 条<span v-if="currentResult.context.limited"> · 已筛选</span><span v-if="currentResult.style_context?.my_persona"> · 我的画像</span><span v-if="currentResult.style_context?.recipient_persona"> · 对方画像</span></div>
+          <p v-if="currentMode==='meaning' && currentResult.confidence" class="subtle">置信度：{{ readable(currentResult.confidence) }}</p>
+        <p v-if="mediaNotice(currentResult.media_evidence)" class="status-note">{{ mediaNotice(currentResult.media_evidence) }}</p>
+        <p v-if="currentResult.media?.missing" class="status-note">有 {{ currentResult.media.missing }} 个媒体内容尚未识别，理解可能不完整。</p>
+        <details v-if="currentResult.media_evidence?.length"><summary>媒体依据与限制</summary><div v-for="(item, i) in currentResult.media_evidence" :key="i" class="evidence-box"><strong>{{ evidenceStatus(item.status) }}</strong><p>{{ item.text || '暂无提取内容' }}</p><small v-for="warning in item.warnings || []" :key="warning">{{ warning }}</small></div></details>
+        </article>
+        <div v-else class="draft-empty empty-state"><span class="empty-icon"><ui-icon name="Sparkles" size="25"></ui-icon></span>
+          <strong>{{currentBusy?'正在想怎么说更合适…':'在这里检查和修改草稿'}}</strong>
+          <p>{{pasteMode?'可以粘贴一段对话。写清谁说了哪一句，分析起来更准确。':'可选择私聊或群聊中的具体成员。已有双方画像时，会作为表达参考。'}}</p>
+        </div>
+      </div>
+    </section>
+
+    <section v-else-if="activeTab === 'persona'" class="page scroll-area tool-page portrait-page">
+      <div class="portrait-controls">
+        <button v-if="showHistory" class="my-voice-card" @click="openHistory('voice')">
+          <ui-icon name="AudioLines" size="20"></ui-icon><span><strong>我的表达画像</strong><small>{{historyVoice?.ready?'已参考 '+historyVoice.samples.toLocaleString()+' 条本人发言':historyBusy?historyStatus:'查看本机学习进度'}}</small></span><ui-icon name="ChevronRight" size="16"></ui-icon>
+        </button>
+              <person-picker v-model="personaSenderId" :items="personaPeople" :busy="loadingPersonaPeople" label="选择具体的人" :name-for="personName" :source-for="personSource" :search-for="personSearchText" :avatar-for="personAvatar" :avatar-key-for="personAvatarKey" :fail-avatar="failPersonAvatar" @change="personaChanged"></person-picker>
+        <p class="subtle">按同一发言人合并私聊和群聊。生成人物画像会将可用历史分批交给你选择的 AI 服务。</p>
+        <button class="primary wide" :disabled="!personaSenderId || personaBusy" @click="generatePersona"><ui-icon name="Sparkles" size="16"></ui-icon>{{ personaBusy ? '正在整理表达特点…' : persona ? '更新这个人的画像' : '生成人物画像' }}</button>
+        <div v-if="personaBusy" class="status-note"><span class="loading-dot"></span>{{personaJob?.stage || '任务已进入后台'}}<progress v-if="personaJob?.progress" max="100" :value="personaJob.progress"></progress></div>
+        <p v-if="personaError" class="inline-error" role="alert">{{personaError}} <button @click="showAISettings">检查 AI 服务</button></p>
+        <div v-if="selectedPersonaPerson" class="shared-threads">
+          <div class="form-label"><strong>最近聊过</strong><small>7 天内</small></div>
+          <button v-for="chat in sharedThreads.slice(0,6)" :key="chat.id" class="shared-chat" @click="visitChat(chat)">
+            <span class="avatar small"><img v-if="avatar(chat)" :src="avatar(chat)" alt="" @error="failAvatar(chat)"><span v-else>{{initials(personName(chat))}}</span></span>
+            <span>{{personName(chat)}}</span><ui-icon name="ChevronRight" size="15"></ui-icon>
+          </button>
+          <p v-if="!sharedThreads.length" class="subtle">当前没有可跳转的近期会话。</p>
+        </div>
+      </div>
+      <div class="portrait-results">
+              <article v-if="persona" class="result-card persona-card"><div class="profile-person"><span class="avatar small"><img v-if="selectedPersonaPerson && personAvatar(selectedPersonaPerson)" :key="personAvatarKey(selectedPersonaPerson)" :src="personAvatar(selectedPersonaPerson)" alt="" @error="failPersonAvatar(selectedPersonaPerson)"><span v-else>{{ initials(personName(selectedPersonaPerson)) }}</span></span><h2>{{ personName(selectedPersonaPerson) }}</h2></div><p>{{ readable(persona.overview) }}</p><div v-for="section in personaSections" :key="section.key" class="profile-section"><h3>{{ section.label }}</h3><p>{{ readable(section.value) }}</p></div><div v-if="persona.coverage" class="context-summary">本机可读历史：分析 {{ persona.coverage.analyzed_message_count ?? persona.coverage.message_count ?? 0 }} 条，来自 {{ persona.coverage.conversation_count ?? 0 }} 个会话。<p v-if="persona.coverage.limited || persona.coverage.available_history_complete === false">历史或媒体理解存在未覆盖部分，画像仍有盲区。</p><p v-if="persona.coverage.media?.missing">有 {{ persona.coverage.media.missing }} 个附件尚未识别。</p></div><p class="subtle">画像描述观察到的表达习惯，不是人格诊断，也不是固定标签。</p></article>
+        <div v-else-if="!personaBusy" class="empty-state"><span class="empty-icon"><ui-icon name="ContactRound" size="25"></ui-icon></span>
+          <strong>{{personaSenderId?'还没有这个人的画像':'选一位想了解的人'}}</strong>
+          <p>{{personaSenderId?'生成后可在起草时参考。没有画像也可以起草。':'同名联系人按头像和会话来源区分。'}}</p>
+        </div>
+      </div>
+    </section>
+    <section v-else class="page scroll-area tool-page settings-page">
+      <div class="segmented settings-sections" role="group" aria-label="设置分类">
+        <button v-for="[key,label] in settingsTabs" :key="key" :class="{active:settingsSection===key}" :disabled="settingsBusy || !!servicesBusy || settingsSaving" @click="selectSettingsSection(key)">{{label}}</button>
+      </div>
+      <div class="settings-content">
+      <template v-if="settingsSection==='appearance'">
+        <div class="skin-preview">
+          <button class="closet-model" @click="act('pat')" title="摸摸">
+            <pet-sprite v-if="effectiveSkin.builtin" :skin-id="effectiveSkin.id" :action="friendAction" animated></pet-sprite>
+            <img v-else :src="assetUrl(settings.skin_url || effectiveSkin.url)" :alt="petName" @error="skinFailed = true">
+            <span class="pet-sign" v-if="scenery==='sign'">提醒到啦</span>
+          </button>
+          <div><h2>{{petName}}</h2><div v-if="petActionAvailable" class="preview-interactions">
+            <button v-for="[id,label] in previewActions" :key="id" @click="act(id)">{{label}}</button>
+          </div><p v-else class="subtle">{{effectiveSkin.caption}}</p></div>
+        </div>
+              <div class="skin-grid" role="group" aria-label="选择桌宠角色"><button v-for="skin in availableSkins" :key="skin.id" class="skin-card" :class="{ selected: settings.skin_id === skin.id }" :aria-pressed="settings.skin_id === skin.id" :aria-label="'切换为' + skin.name" :disabled="settingsBusy" @click="selectSkin(skin.id)"><span class="skin-card-art"><pet-sprite v-if="skin.builtin" :skin-id="skin.id"></pet-sprite><img v-else-if="skinPreviewUrl(skin)" :src="skinPreviewUrl(skin)" alt="" loading="lazy" @error="failSkinPreview(skin)"><span v-else class="skin-placeholder">◇</span></span><strong>{{ skin.name }}</strong><small>{{ skin.caption }}</small><span v-if="settings.skin_id === skin.id" class="skin-selected-mark">✓</span></button></div>
+      <p class="skin-save-status" role="status">{{ settingsBusy ? '正在保存外观…' : settingsStatus || '点选角色即可切换，选择会记住。' }}</p>
+        <button v-if="nativeReady" class="secondary import-skin" :disabled="settingsBusy" @click="importSkin">＋ 导入自己的小伙伴</button>
+        <p class="subtle">{{nativeReady?'支持 PNG、GIF 和 WebP，可保留动画。':'自定义图片可以在桌宠里导入。'}}</p>
+              <label class="setting-row"><span>桌宠大小</span><input v-model.number="settings.scale" :disabled="settingsBusy" type="range" min="0.8" max="1.6" step="0.1" aria-label="桌宠大小" @change="saveSettings()"><small>{{ Math.round(settings.scale * 100) }}%</small></label>
+      <label class="setting-row"><span>始终置顶</span><input v-model="settings.always_on_top" :disabled="settingsBusy" type="checkbox" role="switch" @change="saveSettings()"></label>
+        <button v-if="nativeReady" class="text-button exit-button" @click="closePet">退出桌宠</button>
+      </template>
+      <template v-else-if="settingsSection==='reminders'">
+        <div class="reminder-intro">
+          <div><h3>{{currentSignSetting}}</h3><p>桌宠举牌 10 秒，错过了还能看角标。</p></div>
+          <button class="secondary" @click="previewSignal" :disabled="settings.reminder_mode==='off'"><ui-icon name="BellRing" size="15"></ui-icon>试提醒</button>
+        </div>
+        <div v-if="desk || !nativeReady" class="sample-friend" v-show="scenery==='sign'"><pet-sprite :skin-id="effectiveSkin.id" action="sign" animated></pet-sprite><span class="pet-sign">提醒到啦</span></div>
+        <p v-if="signPreviewStatus" class="status-note">{{signPreviewStatus}}</p>
+        <fieldset :disabled="settingsSaving">
+          <label class="setting-row"><span>提醒方式</span>
+            <select :value="settings.reminder_mode" @change="savePreferences({reminder_mode:$event.target.value})" aria-label="提醒方式">
+              <option value="important">举牌，重要或到点再通知</option><option value="sign">只让桌宠举牌</option>
+              <option value="all">举牌并全部通知</option><option value="off">仅保留列表</option>
+            </select>
+          </label>
+          <p class="subtle settings-hint">有明确时间要求的请求、群里 @ 你和手动到点事项会优先提醒。系统通知隐藏姓名和原话，需保持桌宠运行。</p>
+          <label class="setting-row"><span>群里的昵称</span><input aria-label="补充群昵称" maxlength="40" :value="settings.mention_name" @change="savePreferences({mention_name:$event.target.value})" placeholder="自动识别，可手动补充"></label>
+          <label class="setting-row"><span>定时免打扰</span><input type="checkbox" role="switch" :checked="settings.quiet_enabled" @change="savePreferences({quiet_enabled:$event.target.checked})"></label>
+          <div class="setting-row quiet-time" v-if="settings.quiet_enabled"><span>安静时段</span>
+            <input aria-label="开始时间" type="time" :value="settings.quiet_start" @change="savePreferences({quiet_start:$event.target.value})">
+            <small>至</small><input aria-label="结束时间" type="time" :value="settings.quiet_end" @change="savePreferences({quiet_end:$event.target.value})">
+          </div>
+          <button class="secondary wide" @click="togglePause" :disabled="settings.reminder_mode==='off'"><ui-icon name="MoonStar" size="16"></ui-icon>{{quietPaused?'恢复提醒':'暂停提醒 1 小时'}}</button>
+          <p class="subtle">暂停期间保留列表。错过的定时提醒会在恢复后补一次。</p>
+          <h3 class="settings-subhead">回复偏好</h3>
+          <label class="setting-row"><span>默认语气</span><select aria-label="默认语气" :value="settings.reply_tone" @change="savePreferences({reply_tone:$event.target.value})">
+            <option value="natural">按我的习惯</option><option value="short">简短</option><option value="warm">温和</option><option value="formal">正式</option>
+          </select></label>
+          <label class="setting-row"><span>默认上下文</span><select aria-label="默认上下文" :value="settings.context_days" @change="savePreferences({context_days:+$event.target.value})"><option v-for="day in 7" :key="day" :value="day">{{day}} 天</option></select></label>
+        </fieldset>
+      </template>
+      <template v-else-if="settingsSection==='sync'">
+        <label class="setting-row" v-if="loginStart?.available"><span>登录时启动团团</span><input type="checkbox" role="switch" aria-label="登录时启动团团" :checked="loginStart.enabled" :disabled="loginSaving" @change="setLoginStart($event.target.checked)"></label>
+        <p v-if="loginStart?.error" class="inline-error">{{loginStart.error}}</p>
+        <button v-if="loginStart?.enabled && !loginStart.current" class="text-button" @click="setLoginStart(true)">改为启动当前版本</button>
+        <div class="history-setting" v-if="showHistory">
+          <button class="my-voice-card" @click="openHistory()"><ui-icon name="History" size="20"></ui-icon><span><strong>本机历史</strong><small>{{historyStatus}}</small></span><ui-icon name="ChevronRight" size="16"></ui-icon></button>
+          <button class="text-button" @click="openChatReader"><ui-icon name="Database" size="16"></ui-icon>从微信读取</button>
+          <p class="subtle">历史长期保存在本机，最近会话展示近 7 天。已选文件夹和记住的数据库在启动时及运行中每 5 分钟检查一次。</p>
+          <p class="subtle" v-if="liveState.history.database?.selected">已记住数据库连接。点「从微信读取」可更换或停止。</p>
+          <p v-if="liveState.history.database?.error" class="inline-error">{{liveState.history.database.error}}</p>
+          <button class="text-button" @click="openHistory('voice')"><ui-icon name="AudioLines" size="15"></ui-icon>查看我的表达画像</button>
+          <template v-if="canChooseFolder && liveState.history.scope">
+            <div class="setting-row">
+              <button class="text-button" :disabled="historyBusy" @click="chooseHistoryFolder()"><ui-icon name="FolderOpen" size="15"></ui-icon>{{liveState.history.folder_selected?'更换导入文件夹':'选择导入文件夹'}}</button>
+              <button v-if="liveState.history.folder_selected" class="text-button" :disabled="historyBusy" @click="chooseHistoryFolder(true)">停止检查</button>
+            </div>
+            <p v-if="liveState.history.folder_missing" class="inline-error">找不到上次的导入文件夹，请检查位置或重新选择。</p>
+            <p class="subtle">选择只存放同一微信号导出文件的目录。团团会读取该目录下的历史包、CSV、JSON、JSONL，不修改原文件。</p>
+          </template>
+          <details v-if="canTransfer && liveState.history.total">
+            <summary>迁移到另一台电脑</summary>
+            <p class="subtle">历史包包含聊天内容、联系人标识和已有语音转写，不含图片视频原件、设置和密钥。文件未加密，请只保存在你信任的位置。在另一台电脑打开“本机历史 → 导入”即可恢复。</p>
+            <button class="secondary" :disabled="exportBusy || historyBusy" @click="exportHistory"><ui-icon name="FileDown" size="16"></ui-icon>{{exportBusy?'正在导出…':'导出团团历史包'}}</button>
+          </details>
+        </div>
+        <p class="subtle">团团不会连接微信服务器。导入记录无法同步未读、置顶、撤回和附件原件。</p>
+        <a class="secondary legacy" v-if="desk" href="/classic"><ui-icon name="PanelsTopLeft" size="16"></ui-icon>导入聊天与更多工具<ui-icon name="ArrowUpRight" size="14"></ui-icon></a>
+        <p v-else class="subtle">如需导入、表达词典和原有高级工具，打开完整工作台后选择“导入与更多工具”。</p>
+      </template>
+            <div v-else class="ai-settings">
+        <div v-if="!serviceEditorOpen" class="ai-current"><small>当前使用</small><strong>{{ activeServiceName }}</strong><span :title="balanceTitle">{{ balanceLabel }}</span></div>
+        <p v-if="!serviceEditorOpen" class="subtle">用于人物画像、回复建议和含义分析。密钥只在本机加密保存。</p>
+        <p v-if="serviceError" class="inline-error" role="alert">{{ serviceError }}</p><p v-if="serviceMessage" class="status-note" role="status">{{ serviceMessage }}</p>
+        <form v-if="serviceEditorOpen" class="ai-service-form" @submit.prevent="saveAIService" autocomplete="off">
+          <fieldset :disabled="!!servicesBusy">
+            <label>服务商<select v-model="serviceForm.preset" @change="applyServicePreset"><option value="deepseek">DeepSeek</option><option value="openai">OpenAI</option><option value="custom">其他兼容服务</option></select></label>
+            <label v-if="serviceForm.preset === 'custom'">服务地址<input v-model="serviceForm.base_url" type="url" placeholder="https://你的服务商/v1" required autocomplete="off"></label>
+            <label>API Key<input ref="serviceKey" v-model="serviceForm.api_key" type="password" :placeholder="serviceForm.has_key ? '已保存 · 留空保留原密钥' : '粘贴服务商提供的密钥'" autocomplete="new-password" spellcheck="false"></label>
+            <label>模型<input v-model="serviceForm.model" type="text" placeholder="填写服务商提供的模型名称" required autocomplete="off" spellcheck="false"></label>
+            <details class="ai-advanced"><summary>高级设置 · 余额与自定义地址</summary>
+              <label>服务名称（可留空）<input v-model="serviceForm.name" ref="serviceName" maxlength="80" placeholder="例如：我的常用服务"></label>
+              <label>完整 Base URL<input v-model="serviceForm.base_url" type="url" required placeholder="https://服务商/v1"></label>
+              <p class="subtle">支持 Chat Completions 兼容接口。远程服务使用 HTTPS，本地服务可用 HTTP。</p>
+              <label>桌宠余额提示<select v-model="serviceForm.balance.mode"><option value="auto">自动识别余额接口</option><option value="manual">手动填写余额</option><option value="custom">自定义余额接口</option><option value="off">不显示余额</option></select></label>
+              <template v-if="serviceForm.balance.mode === 'manual'"><label>当前余额<input v-model="serviceForm.balance.amount" inputmode="decimal" placeholder="例如 25.50"></label><p class="subtle">标记为手动余额，不会随消费自动扣减。</p></template>
+              <template v-if="serviceForm.balance.mode === 'custom'"><label>余额查询地址<input v-model="serviceForm.balance.url" type="url" placeholder="https://同一服务商/api/balance"></label><label>余额字段路径<input v-model="serviceForm.balance.path" placeholder="例如 data.balance"></label><p class="subtle">GET JSON 接口，使用相同 API Key；必须与服务地址同站点，不跟随跳转。</p></template>
+              <label v-if="['manual','custom'].includes(serviceForm.balance.mode)">币种或单位<input v-model="serviceForm.balance.currency" maxlength="12" placeholder="CNY / USD / 积分"></label>
+              <p v-if="serviceForm.balance.mode === 'auto'" class="subtle">DeepSeek 官方接口可自动查询。服务商未提供余额接口时会如实提示，可改为手动或自定义。</p>
+            </details>
+            <div class="button-pair"><button type="button" class="secondary" @click="testAIService()">{{ servicesBusy === 'test' ? '测试中…' : '测试连接' }}</button><button type="submit" class="primary">{{ servicesBusy === 'save' || servicesBusy === 'activate' ? '保存中…' : '保存并使用' }}</button></div>
+            <p class="subtle">测试只发送固定短文本，服务商可能计费。</p><button type="button" class="text-button" @click="cancelServiceEdit">取消</button>
+          </fieldset>
+        </form>
+        <template v-else>
+          <button class="primary wide" :disabled="!!servicesBusy" @click="beginServiceEdit()">＋ 添加 API Key</button>
+          <div v-for="service in aiServices" :key="service.id" class="ai-service-card"><div><strong>{{ service.name }}</strong><span v-if="service.id === activeServiceId" class="service-active">使用中</span></div><small>{{ service.model }}</small><p class="subtle">{{ service.base_url }}</p><div class="service-actions"><button class="text-button" :disabled="!!servicesBusy" @click="beginServiceEdit(service)">编辑</button><button class="text-button" :disabled="!!servicesBusy || service.id === activeServiceId" @click="activateAIService(service.id)">使用</button><button class="text-button" :disabled="!!servicesBusy" @click="askDeleteService(service.id)">删除</button></div><div v-if="serviceDeleteId === service.id" class="service-delete"><span>删除这套配置？</span><button :disabled="!!servicesBusy" @click="deleteAIService(service.id)">确认删除</button><button :disabled="!!servicesBusy" @click="serviceDeleteId = ''">取消</button></div></div>
+          <button v-if="activeServiceId" class="text-button" :disabled="!!servicesBusy" @click="activateAIService(null)">使用原有配置</button>
+          <button class="text-button" :disabled="balanceBusy" @click="loadBalance(true)">更新余额</button><small v-if="balanceInfo.updated_at" class="subtle">更新于 {{ time(balanceInfo.updated_at) }}</small>
+          <p v-if="!aiServices.length && servicesLoaded" class="subtle">添加一套配置即可开始。其余选项都可以稍后再改。</p>
+        </template>
+      </div>
+      </div>
+    </section>
+    <nav class="bottom-nav" aria-label="工作台导航">
+      <button v-for="tab in navTabs" :key="tab.id" :class="{active:activeTab===tab.id}" :aria-current="activeTab===tab.id?'page':null" @click="goTab(tab.id)">
+        <span><ui-icon :name="tab.icon" size="19"></ui-icon><i v-if="tab.id==='today' && pendingCount && !noInterruptions"></i></span><small>{{tab.short}}</small>
+      </button>
+      <button @click="openChatReader" title="从微信读取" aria-label="从微信读取"><span><ui-icon name="Database" size="19"></ui-icon></span><small>读取</small></button>
+    </nav>
+    </div>
+    <transition name="sheet">
+      <div v-if="snoozeItem" class="sheet-mask" @click.self="snoozeItem=null">
+        <section ref="sheet" class="snooze-sheet" role="dialog" aria-label="稍后提醒" aria-modal="true">
+          <div class="result-heading"><h2>什么时候提醒？</h2><button aria-label="关闭" class="icon-button" @click="snoozeItem=null"><ui-icon name="X"></ui-icon></button></div>
+          <div class="delays">
+            <button v-for="[n,label] in delays" :key="n" :disabled="actionBusy" @click="updateItem(snoozeItem,'later',n)">{{label}}</button>
+          </div>
+          <div class="custom-due">
+            <input type="datetime-local" aria-label="自定义提醒时间" v-model="snoozeWhen" @input="snoozeError=''" :disabled="actionBusy" @keydown.enter.prevent="setReminderTime">
+            <button class="primary" :disabled="actionBusy || !snoozeWhen" @click="setReminderTime"><ui-icon name="AlarmClock" size="15"></ui-icon>定时</button>
+          </div>
+          <p class="inline-error" v-if="snoozeError" role="alert">{{snoozeError}}</p>
+          <p v-else-if="noInterruptions" class="status-note">{{currentSignSetting}}，提醒将在恢复后补一次。</p>
+          <p class="subtle">{{snoozeItem.key && !snoozeItem.manual?'同步到回复后，自动待回会移出列表。':'手动标记会保留到原消息过期。'}}</p>
+          <button v-if="!snoozeItem.key" class="text-button" @click="updateItem(snoozeItem,'save')">只放进待回列表</button>
+          <button v-else-if="snoozeItem.due" class="text-button" @click="updateItem(snoozeItem,'restore')">取消定时，放回待回</button>
+        </section>
+      </div>
+    </transition>
+  </section>
+  </transition>
+  <div v-if="notice && mode==='panel' && !snoozeItem" class="toast" role="status">{{notice}}<button v-if="latestAction && ['已处理','已设好提醒'].includes(notice)" @click="undoUpdate">撤销</button></div>
+</main>
+</div>
+</body>
+</html>

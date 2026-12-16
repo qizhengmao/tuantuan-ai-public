@@ -1,0 +1,61 @@
+# Copy to config.yaml. Keep real keys in the desktop AI settings or local .env.
+input_csv: data/chat.csv
+input_format: auto
+history:
+  enabled: true  # 本机全量历史，每次启动自动补齐。最近会话缓存另行清理。
+target_person: ""
+local_sender_name: 我
+plugins: []
+output_dir: output
+
+live_notifications_enabled: false
+live_alerts:
+  enabled: true
+  ai_enabled: false
+  debounce_seconds: 8
+  context_messages: 20
+  max_items: 100
+  path: output/live_alerts.json
+
+models:
+  default: deepseek-flash
+  deep: deepseek-v4-pro
+ai:
+  default_provider: deepseek
+  providers:
+    deepseek:
+      enabled: true
+    ollama:
+      enabled: false
+      model: qwen3:8b
+      base_url: http://127.0.0.1:11434/v1
+      api_key_env: OLLAMA_API_KEY
+      timeout_seconds: 600
+    codex:
+      enabled: false
+      model: auto
+      cwd: .
+      timeout_seconds: 600
+      stdin: true
+      command_template: [codex, exec, "-"]
+
+analysis:
+  max_messages: 5000
+  chunk_size: 120
+  language: zh-CN
+my_persona:
+  chunk_size: 120
+  workers: 3
+memory:
+  enabled: true
+  db_path: output/memory.sqlite3
+  top_k: 6
+  window: 2
+
+multimodal:
+  vision:
+    enabled: false
+
+retention:
+  enabled: true
+  days: 7

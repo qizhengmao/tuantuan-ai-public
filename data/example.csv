@@ -1,0 +1,3 @@
+time,sender,type,content,conversation,sender_id,conversation_id,is_self
+2026-01-01 09:00:00,示例联系人,text,这是一条虚构的演示消息。,演示会话,demo_contact,demo_contact,false
+2026-01-01 09:01:00,我,text,收到，稍后回复。,演示会话,demo_self,demo_contact,true

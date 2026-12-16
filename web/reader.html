@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>从微信读取 · 团团 AI</title>
+  <link rel="icon" href="/static/pet-icon.svg">
+  <link rel="stylesheet" href="/static/reader.css">
+  <script defer src="/static/reader-core.js"></script>
+  <script defer src="/static/reader.js"></script>
+</head>
+<body>
+<header><div class="bar">
+  <div class="brand"><img src="/static/pet-icon.svg" alt="" width="32" height="32">团团 AI</div>
+  <span class="crumb">本机历史</span>
+  <span class="local"><span class="dot"></span>本机处理 · 不调用 AI</span>
+  <a href="/" class="return" id="back">返回工作台 <span aria-hidden="true">↗</span></a>
+</div></header>
+<main>
+  <div class="intro">
+    <div><h1>从微信读取聊天</h1><p>先选择你自己的记录。导入在本机完成，不需要配置 AI。</p></div>
+    <div class="switch" id="source" role="group" aria-label="选择读取方式">
+      <button type="button" aria-pressed="true" id="bulkMode">批量导入</button>
+      <button type="button" aria-pressed="false" id="pasteMode">当前聊天</button>
+    </div>
+  </div>
+  <div id="connection" hidden role="alert" class="alert"></div>
+  <div class="workspace" id="bulk">
+    <section>
+      <div class="head"><h2><span class="step">1</span>选择聊天来源</h2></div>
+      <div class="source-block" id="nativeDb" hidden>
+        <div class="db-symbol" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="16" cy="7" rx="11" ry="4"/><path d="M5 7v18c0 5 22 5 22 0V7M5 16c0 5 22 5 22 0"/></svg></div>
+        <div><h3>聊天数据库</h3><p>一次选择同一账号的多份完整快照。可一并选择匹配的联系人库，补充备注和昵称。</p></div>
+        <button class="primary" id="pickDb" disabled>选择数据库</button>
+      </div>
+      <p class="caption" id="databaseHint">桌面版还可通过系统文件选择器直接读取兼容的 SQLite 和 SQLCipher 数据库快照。</p>
+      <div class="source-block alt">
+        <div class="db-symbol" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9V7a2 2 0 012-2h7l3 4h12a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V9zm1 4h24M12 20h8m-4-4v8"/></svg></div>
+        <div><h3>已经导出的聊天</h3><p>支持团团历史包、CSV、JSON、JSONL。导入文件会留在本机，请只选同一账号的记录。</p></div>
+        <div class="actions"><button id="pickFiles" disabled>选择聊天文件</button><button id="watch" hidden>选择同步文件夹</button></div>
+        <input type="file" id="files" accept=".tuantuan,.csv,.json,.jsonl,.ndjson" hidden multiple>
+      </div>
+      <details class="note"><summary>只有微信登录密码，能打开加密库吗？</summary>
+        <p>微信登录密码不能用于打开聊天数据库。仅支持你已经持有口令、格式兼容且已停止写入的快照。不要移动或修改微信正在使用的文件。</p>
+        <p>没有可用快照时，可以通过「当前聊天」读取微信提供的可见原文或直接粘贴一段记录。</p>
+      </details>
+    </section>
+    <section class="overview">
+      <div class="head"><h2><span class="step">2</span>核对并导入</h2><button class="link" id="refresh" disabled>刷新</button></div>
+      <div id="overview">
+        <div class="stats">
+          <div><span>本机消息</span><b id="historyCount">—</b></div>
+          <div><span>会话</span><b id="historyRooms">—</b></div>
+          <div><span>我的表达样本</span><b id="historyVoice">—</b></div>
+        </div>
+        <div id="emptyDb" class="guide"><div class="sheets"><b></b><b></b></div><h3>从一份记录开始</h3><p>选择后先显示数量和日期范围。确认导入后，可以在「本机历史」里搜索原文。</p></div>
+        <div id="dbState" class="connections" hidden>
+          <div class="connection-row"><div><strong>数据库自动补齐</strong><p id="dbDesc"></p></div><button class="link" id="forget">停止并忘记</button></div>
+        </div>
+        <div id="folderState" class="connections" hidden>
+          <div class="connection-row"><div><strong>导出文件夹</strong><p id="folderDesc"></p></div><button class="link" id="unwatch">停止检查</button></div>
+        </div>
+        <p class="caption" id="libraryDesc">支持选择数据库或文件夹。长期历史保存在本机。</p>
+      </div>
+      <div id="reviewDb" hidden>
+        <div class="dbReview">
+          <h3 id="dbTotal"></h3><p id="dbDetails"></p><p id="dbOwner"></p>
+          <p class="caption" id="dbDates"></p>
+        </div>
+        <label class="check"><input type="checkbox" id="own">已确认这是我同一账号的记录，允许将聊天原文保存到本机历史库</label>
+        <label class="check"><input type="checkbox" id="remember">记住本次来源，自动补齐新增消息</label>
+        <p class="caption">勾选后替换上次连接。路径和口令由当前系统账号加密保护，在启动时及每 5 分钟检查一次。可随时停止并忘记。</p>
+        <div class="savebar"><button class="primary" id="importDb" disabled>确认导入</button><button id="clearDb" class="link">取消</button></div>
+      </div>
+      <div id="reviewFiles" hidden>
+        <h3 id="fileTotal"></h3>
+        <p class="caption">请确保文件属于同一账号。无法核实本人身份的旧导出请单独保管。每份文件上限 512 MB。</p>
+        <label class="check"><input type="checkbox" id="ownFiles">我已确认数据来源，允许本机保留文件副本和聊天原文</label>
+        <div class="savebar"><button class="primary" id="importFiles" disabled>确认导入文件</button><button class="link" id="clearFiles">取消</button></div>
+      </div>
+      <div class="import-progress" id="importProgress" hidden>
+        <div class="head"><strong id="progressCount">正在检查快照…</strong><button class="link" id="stopImport" disabled>取消导入</button></div>
+        <progress id="importMeter" aria-label="本次导入进度"></progress>
+        <p class="caption">完成前取消会撤销本次导入，原有历史不变。</p>
+      </div>
+      <p id="bulkStatus" role="status" aria-live="polite">正在连接本机历史库…</p>
+      <div class="notice-box"><b>关于本机隐私</b><p>数据库按只读方式打开。团团的历史库和已导入的文件副本未加密，请妥善保护本机账号。媒体消息仅显示类型或已有转写。</p></div>
+    </section>
+  </div>
+  <div class="workspace" id="textMode" hidden>
+    <section class="source">
+      <div class="head"><h2><span class="step">1</span>获取聊天原文</h2></div>
+      <div id="access" class="access" hidden>
+        <button class="primary" id="current" disabled>读取当前聊天原文</button>
+        <p class="caption">先在电脑微信打开一个聊天。仅在微信提供可访问的消息列表时可用，每次点击读取当前可见的文字。</p>
+      </div>
+      <div id="paste">
+        <p class="hint">在微信里复制消息，再粘贴到这里。可识别「昵称 + 时间」和「昵称：正文」。只粘贴正文时请手动核对发言人。</p>
+        <label>我在这段聊天中的名称<input id="self" placeholder="例如 小月（可留空，默认识别「我」）" maxlength="100"></label>
+        <label>复制的聊天记录<textarea id="sourceText" rows="10" maxlength="400000" placeholder="小河 2026-01-01 09:00&#10;周六一起爬山吗？&#10;&#10;我 2026-01-01 09:01&#10;好呀，几点出发"></textarea></label>
+        <div class="actions"><button id="parse" class="primary">整理成消息</button><button id="example">试试示例</button></div>
+      </div>
+      <label class="direction">补录方向<select id="direction"><option value="newer">接在已有预览之后</option><option value="older">放在已有预览之前</option></select></label>
+      <p class="hint" id="privacy">不会监听剪贴板、操作微信或自动发送。看不到时间或发送人时，请自行补充。</p>
+    </section>
+    <section class="review">
+      <div class="head"><h2><span class="step">2</span>核对会话与消息</h2><button id="reset" class="link" hidden>清空预览</button></div>
+      <div id="fields">
+        <div class="pair">
+          <label class="name">会话名称<input id="name" maxlength="100" placeholder="填写微信备注或群名" autocomplete="off"></label>
+          <label>会话类型<select id="group"><option value="private">私聊</option><option value="group">群聊</option></select></label>
+        </div>
+        <label id="reuseField" hidden>已有会话<select id="reuse"><option value="">新建独立会话</option></select></label>
+        <div class="pair dates">
+          <label>消息所在日期<input type="date" id="date"></label>
+          <label>没有时间时使用<input type="time" step="60" id="fallback"></label>
+        </div>
+        <p class="caption" id="timeHelp">只显示时分时，用所选日期。无时间的消息请按实际情况补填。</p>
+        <p class="caption" id="groupHelp" hidden>群成员按本群备注分开。重名时请自行加以区分，不会与其他会话按昵称合并。</p>
+      </div>
+      <div class="summary"><b id="total">待核对 0 条</b><button class="link" id="fill" hidden>补齐缺失时间</button><button class="link" id="sort" hidden>按时间排列</button></div>
+      <div id="empty"><div class="sheets"><b></b><b></b></div><strong>读取后，在这里核对</strong><p>可修改正文、核对发言人和时间，删除无关内容。</p></div>
+      <div id="rows" aria-label="待核对消息"></div>
+      <div id="mismatch" class="alert" hidden>
+        <p id="mismatchText">没有检测到可靠的重叠，请核对。</p>
+        <details><summary>查看待拼接消息</summary><div id="pendingRows"></div></details>
+        <div class="actions"><button id="keep">确认同一会话并拼接</button><button id="discard">丢弃本段</button></div>
+      </div>
+      <div id="status" role="status" aria-live="polite">正在连接本机历史库…</div>
+      <label class="check"><input type="checkbox" id="reviewed">已核对是同一账号、同一会话，发言人、时间与内容正确</label>
+      <div class="savebar"><button class="primary" id="save" disabled>保存到本机历史</button></div>
+      <p class="caption">同一会话内按时间、发言人、正文去重。请检查同一分钟的重复短句。本机历史未加密。</p>
+    </section>
+  </div>
+  <p class="tail">处理期间请保持团团运行。关闭窗口即丢弃未确认的数据库预览。</p>
+</main>
+<dialog id="discardDialog"><h2>清空本次预览？</h2><p>未保存的消息和待拼接页面将被丢弃，已保存的历史不受影响。</p><form method="dialog" class="actions"><button value="cancel" autofocus>返回核对</button><button class="primary" value="clear">清空预览</button></form></dialog>
+</body></html>

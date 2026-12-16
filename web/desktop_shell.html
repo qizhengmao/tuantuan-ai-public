@@ -1,0 +1,872 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>团团 AI · 工作台</title>
+    <link rel="icon" type="image/svg+xml" href="/static/pet-icon.svg?v=682fa48b68491410" />
+    <style>
+      :root {
+        /* Tuantuan: mint accents, milk-white surfaces, deep teal text. */
+        --surface: #fffef8;
+        --accent-dark: #19634b;
+        --accent: #237b5e;
+        --accent-soft: #e7f4e9;
+        --ink: #173e35;
+        --muted: #526e63;
+        --line: #d5e5d9;
+        --panel: #fffef8;
+        --canvas: #f7f8f0;
+        --danger: #c83d3d;
+      }
+      * { box-sizing: border-box; }
+      html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+      body {
+        color: var(--ink);
+        background: var(--canvas);
+        font-family: "Segoe UI", "Microsoft YaHei UI", sans-serif;
+        font-size: 13px;
+        letter-spacing: 0;
+      }
+      button, input, select, textarea { font: inherit; letter-spacing: 0; }
+      button { cursor: pointer; }
+      .app, .main { width: 100%; height: 100%; min-width: 0; min-height: 0; }
+      .main { position: relative; }
+      .workbench { width: 100%; height: 100%; display: grid; grid-template-columns: minmax(520px, 1fr) 380px; }
+      .workbench.assistant-collapsed { grid-template-columns: minmax(520px, 1fr) 46px; }
+      .wechat-stage { position: relative; min-width: 0; overflow: hidden; background: #edf5e9; }
+      .wechat-placeholder {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        color: #526e63;
+        background: #edf5e9;
+      }
+      .wechat-placeholder strong { display: block; margin-bottom: 6px; color: #526e63; font-size: 15px; text-align: center; }
+      .insight-panel {
+        min-width: 0;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        border-left: 1px solid var(--line);
+        background: var(--panel);
+      }
+      .insight-panel.collapsed { background: #f7f8f0; }
+      .collapsed-panel-button { width: 100%; height: 100%; padding: 14px 0; border: 0; color: #365e50; background: transparent; writing-mode: vertical-rl; }
+      .collapsed-panel-button:hover { color: #19634b; background: #e7f4e9; }
+      .panel-utility { display: flex; flex: 0 0 38px; align-items: center; gap: 4px; padding: 5px 8px; border-bottom: 1px solid var(--line); background: #f7f8f0; }
+      .connection-status { min-width: 0; display: flex; flex: 1; align-items: center; gap: 6px; overflow: hidden; color: #526e63; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+      .connection-dot { flex: 0 0 auto; width: 7px; height: 7px; border-radius: 50%; background: #237b5e; }
+      .connection-status.error .connection-dot { background: #c95a5a; }
+      .utility-button { height: 28px; padding: 0 8px; border: 0; border-radius: 4px; color: #526e63; background: transparent; font-size: 11px; }
+      .utility-button:hover { color: #19634b; background: #e7f4e9; }
+      .assistant-pane { min-height: 0; display: flex; flex: 1; flex-direction: column; overflow: hidden; }
+      .assistant-scroll { min-height: 0; overflow: auto; }
+      .panel-overlay { position: absolute; z-index: 5; inset: 0; width: 100%; height: 100%; background: var(--surface); }
+      .panel-head { position: sticky; z-index: 2; top: 0; padding: 16px; border-bottom: 1px solid var(--line); background: var(--surface); }
+      .panel-title { margin: 0; font-size: 17px; }
+      .panel-subtitle { margin-top: 4px; color: var(--muted); font-size: 11px; }
+      .panel-body { padding: 15px; }
+      .field { margin-bottom: 13px; }
+      .field label { display: block; margin-bottom: 6px; color: #365e50; font-size: 11px; font-weight: 650; }
+      .control, textarea {
+        width: 100%;
+        border: 1px solid #d5e5d9;
+        border-radius: 5px;
+        color: var(--ink);
+        background: var(--surface);
+        outline: none;
+      }
+      .control { height: 34px; padding: 0 9px; }
+      textarea { min-height: 94px; padding: 9px; resize: vertical; line-height: 1.55; }
+      .control:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgb(23 134 90 / 10%); }
+      .segmented { display: grid; grid-template-columns: 1fr 1fr; margin-bottom: 14px; padding: 3px; border-radius: 6px; background: #edf5e9; }
+      .segment { height: 31px; border: 0; border-radius: 4px; color: #526e63; background: transparent; }
+      .segment.active { color: #365e50; background: var(--surface); box-shadow: 0 1px 3px rgb(27 48 39 / 12%); font-weight: 650; }
+      .button-row { display: flex; gap: 8px; }
+      .button {
+        min-height: 34px;
+        padding: 0 12px;
+        border: 1px solid #d5e5d9;
+        border-radius: 5px;
+        color: #365e50;
+        background: var(--surface);
+      }
+      .button:hover { background: #edf5e9; }
+      .button.primary { flex: 1; color: #fff; border-color: var(--accent); background: var(--accent); }
+      .button.primary:hover { background: #19634b; }
+      .button:disabled { cursor: not-allowed; opacity: .55; }
+      .result { margin-top: 14px; padding: 13px; border-left: 3px solid var(--accent); background: #f1f8ed; line-height: 1.65; }
+      .result-row { margin-bottom: 9px; }
+      .result-row:last-child { margin-bottom: 0; }
+      .result-label { color: #365e50; font-size: 11px; font-weight: 700; }
+      .reply-option { display: flex; align-items: flex-start; gap: 8px; margin-top: 8px; padding: 9px; border: 1px solid #d5e5d9; background: var(--surface); }
+      .reply-option span { flex: 1; }
+      .copy { flex: 0 0 auto; border: 0; color: var(--accent); background: transparent; }
+      .inline-status { margin-top: 10px; color: var(--muted); font-size: 11px; }
+      .assistant-head { z-index: 3; display: flex; flex: 0 0 auto; align-items: center; gap: 10px; min-height: 68px; padding: 12px 14px; border-bottom: 1px solid var(--line); background: var(--surface); }
+      .assistant-tabs { display: grid; grid-template-columns: 1fr 1fr; flex: 0 0 auto; gap: 3px; margin: 10px 14px 0; padding: 3px; border-radius: 6px; background: #edf5e9; }
+      .assistant-tab { height: 31px; border: 0; border-radius: 4px; color: #526e63; background: transparent; }
+      .assistant-tab.active { color: #365e50; background: var(--surface); box-shadow: 0 1px 3px rgb(27 48 39 / 12%); font-weight: 650; }
+      .alert-count { display: inline-grid; min-width: 17px; height: 17px; margin-left: 4px; padding: 0 4px; place-items: center; border-radius: 9px; color: #fff; background: #c83d3d; font-size: 9px; }
+      .assistant-avatar { display: grid; flex: 0 0 auto; width: 40px; height: 40px; place-items: center; border-radius: 5px; color: #fff; background: #237b5e; font-size: 14px; font-weight: 700; }
+      .assistant-identity { min-width: 0; flex: 1; }
+      .assistant-name { overflow: hidden; color: #173e35; font-size: 15px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+      .assistant-presence { display: flex; align-items: center; gap: 5px; margin-top: 3px; color: #526e63; font-size: 10px; }
+      .presence-dot { width: 6px; height: 6px; border-radius: 50%; background: #237b5e; }
+      .presence-dot.warning { background: #c88731; }
+      .capture-freshness { padding: 7px 14px 0; color: #526e63; font-size: 10px; line-height: 1.65; white-space: pre-line; }
+      .capture-freshness.warning { color: #8b5a20; }
+      .capture-freshness strong { display: block; font-weight: 600; }
+      .icon-button { display: grid; width: 30px; height: 30px; padding: 0; place-items: center; border: 1px solid #d5e5d9; border-radius: 4px; color: #526e63; background: var(--surface); }
+      .icon-button:hover { color: #173e35; background: #edf5e9; }
+      .lock-button { min-height: 30px; padding: 0 8px; border: 1px solid #d5e5d9; border-radius: 4px; color: #526e63; background: var(--surface); font-size: 10px; white-space: nowrap; }
+      .lock-button.active { color: #19634b; border-color: #a9d4b9; background: #e7f4e9; }
+      .assistant-body { padding: 14px; }
+      .desktop-alert-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+      .desktop-alert-head h2 { margin: 0 0 4px; font-size: 14px; }
+      .desktop-alert-list { display: grid; gap: 9px; margin-top: 12px; }
+      .desktop-alert-card { padding: 11px; border: 1px solid #d5e5d9; border-left: 4px solid #88a293; border-radius: 5px; background: var(--surface); }
+      .desktop-alert-card.critical, .desktop-alert-card.high { border-left-color: #c83d3d; }
+      .desktop-alert-card.medium { border-left-color: #c88731; }
+      .desktop-alert-card.positive { border-left-color: #237b5e; }
+      .desktop-alert-card.read { opacity: .7; }
+      .desktop-alert-summary { color: #173e35; font-weight: 650; line-height: 1.55; }
+      .desktop-alert-meta { margin-top: 5px; color: #526e63; font-size: 10px; line-height: 1.5; }
+      .desktop-alert-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+      .desktop-alert-tag { padding: 2px 6px; border-radius: 3px; color: #365e50; background: #edf5e9; font-size: 9px; }
+      .desktop-alert-tag.negative { color: #9b3535; background: #f9e9e9; }
+      .desktop-alert-tag.positive { color: #19634b; background: #e7f4e9; }
+      .desktop-alert-tag.urgent { color: #8b5a20; background: #fff0dc; }
+      .desktop-alert-actions { display: grid; gap: 5px; margin-top: 9px; padding-top: 8px; border-top: 1px solid #dce9df; font-size: 11px; line-height: 1.5; }
+      .desktop-alert-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+      .desktop-alert-empty { display: grid; min-height: 260px; place-items: center; color: #526e63; text-align: center; }
+      .context-meta { display: flex; align-items: center; gap: 7px; margin-bottom: 8px; color: #526e63; font-size: 10px; }
+      .context-status { padding: 2px 6px; border-radius: 3px; color: #19634b; background: #e7f4e9; }
+      .context-status.partial { color: #78621e; background: #faf3d9; }
+      .context-source { margin-left: auto; color: #526e63; }
+      .context-switching { margin-bottom: 12px; padding: 9px 10px; color: #526e63; background: #edf5e9; font-size: 11px; }
+      .incoming-message { margin-bottom: 14px; padding: 11px 12px; border-left: 3px solid #adc5b7; color: #365e50; background: #f7f8f0; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+      .assistant-empty { display: grid; min-height: 420px; padding: 28px; place-items: center; color: #526e63; text-align: center; }
+      .assistant-empty-mark { display: grid; width: 46px; height: 46px; margin: 0 auto 12px; place-items: center; border-radius: 50%; color: #237b5e; background: #e7f4e9; font-size: 20px; }
+      .assistant-empty strong { display: block; margin-bottom: 6px; color: #365e50; font-size: 14px; }
+      .analysis-progress { margin: 14px 0; padding: 12px; color: #365e50; background: #f1f8ed; }
+      .progress-line { height: 3px; margin-bottom: 9px; overflow: hidden; background: #dce9df; }
+      .progress-line::after { display: block; width: 45%; height: 100%; background: #237b5e; animation: assistant-loading 1.15s ease-in-out infinite alternate; content: ""; }
+      @keyframes assistant-loading { from { transform: translateX(-25%); } to { transform: translateX(150%); } }
+      .meaning-block { padding: 2px 0 15px; border-bottom: 1px solid #dce9df; }
+      .section-kicker { margin-bottom: 5px; color: #237b5e; font-size: 10px; font-weight: 700; }
+      .meaning-primary { margin: 0; color: #173e35; font-size: 15px; font-weight: 600; line-height: 1.6; }
+      .meaning-literal { margin-top: 8px; color: #526e63; font-size: 11px; line-height: 1.55; }
+      .meaning-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+      .meaning-tag { padding: 3px 7px; border-radius: 3px; color: #526e63; background: #edf5e9; font-size: 10px; }
+      .expected-action { margin-top: 11px; padding: 9px 10px; color: #365e50; background: #e7f4e9; line-height: 1.55; }
+      .reply-section { padding-top: 15px; }
+      .reply-section-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 9px; }
+      .reply-section-title { margin: 0; font-size: 13px; }
+      .reply-card { margin-bottom: 8px; padding: 10px 11px; border: 1px solid #d5e5d9; border-radius: 5px; background: var(--surface); }
+      .reply-card.primary-reply { border-color: #a9d4b9; background: #fffef8; }
+      .reply-label { margin-bottom: 6px; color: #237b5e; font-size: 10px; font-weight: 700; }
+      .reply-text { color: #173e35; line-height: 1.6; white-space: pre-wrap; }
+      .reply-actions { display: flex; gap: 6px; margin-top: 9px; }
+      .reply-action { min-height: 28px; padding: 0 9px; border: 1px solid #d5e5d9; border-radius: 4px; color: #526e63; background: var(--surface); font-size: 10px; }
+      .reply-action:hover { background: #edf5e9; }
+      .reply-action.insert { color: #fff; border-color: #237b5e; background: #237b5e; }
+      .reply-action.insert:hover { background: #19634b; }
+      .reply-action.confirm { border-color: #d5a63d; background: #fff8e8; color: #7a5b16; }
+      .analysis-details { margin-top: 12px; border-top: 1px solid #dce9df; }
+      .analysis-details summary { padding: 11px 0; color: #526e63; cursor: pointer; font-size: 11px; }
+      .analysis-details-content { padding-bottom: 8px; color: #526e63; font-size: 11px; line-height: 1.65; }
+      .analysis-details-content div { margin-bottom: 7px; }
+      .manual-panel { margin-bottom: 13px; padding: 11px; border: 1px solid #d5e5d9; background: #fffef8; }
+      .manual-panel-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+      .manual-panel-head strong { font-size: 12px; }
+      .quiet-button { padding: 0; border: 0; color: #526e63; background: transparent; font-size: 10px; }
+      .quiet-button:hover { color: #237b5e; }
+      .persona-quick { padding: 18px 0 22px; border-bottom: 1px solid var(--line); }
+      .persona-overview { margin: 0 0 18px; color: #365e50; font-size: 14px; line-height: 1.8; }
+      .quick-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 18px 28px; }
+      .quick-block h2 { margin: 0 0 8px; font-size: 12px; }
+      .quick-block ul { margin: 0; padding-left: 18px; }
+      .quick-block li { margin-bottom: 5px; line-height: 1.55; }
+      .phrase-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+      .phrase-chip { padding: 4px 7px; border-radius: 3px; color: #365e50; background: #e7f4e9; font-size: 10px; }
+      .persona-full { margin-top: 16px; }
+      .persona-full > summary { cursor: pointer; color: #526e63; font-weight: 650; }
+      .view { width: 100%; height: 100%; display: grid; grid-template-columns: 250px minmax(0, 1fr); background: var(--canvas); }
+      .secondary {
+        min-height: 0;
+        overflow: auto;
+        border-right: 1px solid var(--line);
+        background: #f7f8f0;
+      }
+      .secondary-head { padding: 20px 18px 14px; border-bottom: 1px solid var(--line); }
+      .secondary-title { margin: 0 0 4px; font-size: 18px; }
+      .secondary-count { color: var(--muted); font-size: 11px; }
+      .subnav { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 10px; border-bottom: 1px solid var(--line); }
+      .subnav button { height: 32px; border: 0; border-radius: 4px; color: #526e63; background: transparent; }
+      .subnav button.active { color: #19634b; background: var(--accent-soft); font-weight: 700; }
+      .library-action { padding: 10px; border-bottom: 1px solid var(--line); background: var(--surface); }
+      .library-action .control { margin-bottom: 7px; }
+      .library-action .button { width: 100%; }
+      .library-notice { margin-top: 7px; color: var(--muted); font-size: 10px; line-height: 1.45; }
+      .search-wrap { padding: 10px; }
+      .library-list { padding: 0 9px 18px; }
+      .library-item { width: 100%; margin-bottom: 4px; padding: 11px; border: 1px solid transparent; border-radius: 5px; text-align: left; background: transparent; }
+      .library-item:hover { background: #edf5e9; }
+      .library-item.active { border-color: #a9d4b9; background: var(--surface); }
+      .library-name { font-weight: 700; }
+      .library-meta { margin-top: 5px; color: var(--muted); font-size: 10px; }
+      .detail { min-width: 0; overflow: auto; background: var(--surface); }
+      .detail-inner { width: min(900px, calc(100% - 48px)); margin: 0 auto; padding: 28px 0 60px; }
+      .detail-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
+      .detail-header h1 { margin: 0 0 7px; font-size: 24px; }
+      .detail-meta { color: var(--muted); font-size: 11px; }
+      .detail-section { padding: 21px 0; border-bottom: 1px solid #d5e5d9; }
+      .detail-section h2 { margin: 0 0 11px; font-size: 14px; }
+      .detail-section p { margin: 0; line-height: 1.75; }
+      .detail-section ul { margin: 0; padding-left: 20px; }
+      .detail-section li { margin-bottom: 7px; line-height: 1.65; }
+      .dictionary-grid { display: grid; gap: 10px; }
+      .dictionary-entry { padding: 14px 16px; border: 1px solid #d5e5d9; border-radius: 6px; background: #fffef8; }
+      .dictionary-phrase { margin: 0 0 9px; color: #173e35; font-size: 16px; }
+      .dictionary-row { display: grid; grid-template-columns: 70px minmax(0, 1fr); gap: 8px; margin-top: 6px; line-height: 1.65; }
+      .dictionary-label { color: var(--muted); font-size: 11px; }
+      .dictionary-examples { margin: 3px 0 0; padding-left: 18px; }
+      .empty { display: grid; min-height: 320px; place-items: center; color: var(--muted); }
+      .retention { width: 100%; height: 100%; display: grid; grid-template-columns: 268px minmax(0, 1fr); background: #f7f8f0; }
+      .view.panel-overlay, .retention.panel-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        width: 100%;
+        height: 100%;
+      }
+      .retention-sidebar { min-height: 0; display: flex; flex-direction: column; border-right: 1px solid #d5e5d9; background: #f7f8f0; }
+      .retention-side-head { padding: 18px 14px 12px; }
+      .retention-side-head h1 { margin: 0 0 12px; font-size: 20px; }
+      .conversation-list { min-height: 0; overflow: auto; padding-bottom: 16px; }
+      .conversation-item { width: 100%; height: 66px; display: grid; grid-template-columns: 42px minmax(0,1fr); gap: 10px; align-items: center; padding: 8px 14px; border: 0; text-align: left; background: transparent; }
+      .conversation-item:hover { background: #edf5e9; }
+      .conversation-item.active { background: #d6ebda; }
+      .conversation-avatar { display: grid; width: 42px; height: 42px; place-items: center; border-radius: 4px; color: #fff; background: #237b5e; font-size: 16px; font-weight: 700; }
+      .conversation-copy { min-width: 0; }
+      .conversation-name { overflow: hidden; color: #173e35; font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
+      .conversation-meta { display: flex; justify-content: space-between; gap: 6px; margin-top: 5px; color: #526e63; font-size: 10px; }
+      .retention-main { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+      .retention-head { min-height: 65px; display: flex; align-items: center; gap: 12px; padding: 10px 18px; border-bottom: 1px solid #d5e5d9; background: #f7f8f0; }
+      .retention-head h2 { margin: 0; font-size: 17px; font-weight: 600; }
+      .retention-summary { margin-top: 3px; color: var(--muted); font-size: 10px; }
+      .filters { display: flex; gap: 4px; margin-left: auto; }
+      .filters button { height: 30px; padding: 0 10px; border: 0; border-radius: 4px; color: #526e63; background: transparent; }
+      .filters button:hover { background: #edf5e9; }
+      .filters button.active { color: #237b5e; background: #e7f4e9; font-weight: 650; }
+      .message-list { min-height: 0; overflow: auto; padding: 18px 26px 32px; }
+      .retained-message { display: grid; grid-template-columns: 36px minmax(0,1fr); gap: 10px; max-width: 720px; margin-bottom: 18px; }
+      .sender-avatar { display: grid; width: 36px; height: 36px; place-items: center; border-radius: 4px; color: #fff; background: #88a293; font-size: 13px; font-weight: 700; }
+      .message-copy { min-width: 0; }
+      .message-byline { display: flex; align-items: baseline; gap: 8px; margin-bottom: 5px; color: #526e63; font-size: 10px; }
+      .message-sender { color: #365e50; font-size: 12px; }
+      .message-bubble { width: fit-content; max-width: min(520px, 100%); padding: 9px 11px; border: 1px solid #d5e5d9; border-radius: 4px; background: var(--surface); line-height: 1.5; }
+      .message-media { display: block; max-width: 320px; max-height: 260px; border-radius: 3px; object-fit: contain; }
+      .message-audio { width: min(320px, 60vw); }
+      .locked-media { min-width: 210px; padding: 18px 12px; color: #526e63; text-align: center; background: #edf5e9; }
+      .locked-media strong { display: block; margin-bottom: 4px; color: #365e50; }
+      .message-detail { margin-top: 6px; color: #627b6e; font-size: 9px; overflow-wrap: anywhere; }
+      .tag { padding: 2px 6px; border-radius: 3px; color: #8b3434; background: #fbeaea; font-size: 9px; }
+      .tag.pending { color: #775d21; background: #f8f0d9; }
+      .loading { opacity: .6; pointer-events: none; }
+      .workspace-back { min-height: 32px; margin-top: 12px; padding: 0 11px; border: 1px solid #d5e5d9; border-radius: 4px; color: #365e50; background: var(--surface); }
+      .retention-head .workspace-back { margin: 0 0 0 6px; }
+      .workspace-back:hover { color: #19634b; background: #e7f4e9; }
+      @media (max-width: 1240px) {
+        .workbench { grid-template-columns: minmax(480px, 1fr) 350px; }
+        .workbench.assistant-collapsed { grid-template-columns: minmax(480px, 1fr) 46px; }
+        .retention { grid-template-columns: 210px minmax(0,1fr); }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <main class="main">
+        <section class="workbench" :class="{'assistant-collapsed': assistantCollapsed}">
+          <div id="wechat-stage" class="wechat-stage">
+            <div class="wechat-placeholder">
+              <div><strong>微信联动窗口</strong><span>{{ desktopStatus }}</span></div>
+            </div>
+          </div>
+          <aside class="insight-panel" :class="{collapsed:assistantCollapsed}">
+            <button v-if="assistantCollapsed" class="collapsed-panel-button" title="展开沟通助手" @click="toggleAssistant">展开助手</button>
+            <template v-else>
+              <div class="panel-utility">
+                <span class="connection-status" :class="{error:desktopHasError}" :title="desktopStatus"><span class="connection-dot"></span>{{ desktopStatus }}</span>
+                <button class="utility-button" title="查看当前会话洞察" @click="setRightPanel('insights')">洞察</button>
+                <button class="utility-button" title="查看留存消息" @click="setRightPanel('retention')">留存</button>
+              </div>
+              <div class="assistant-pane">
+            <header class="assistant-head">
+              <div class="assistant-avatar">{{ avatarText(assistantTitle) }}</div>
+              <div class="assistant-identity">
+                <div class="assistant-name">{{ assistantTitle }}</div>
+                <div class="assistant-presence"><span class="presence-dot" :class="{warning:captureFreshness !== 'live'}"></span>{{ assistantPresence }}</div>
+              </div>
+              <button v-if="!manualMode && assistantContext.available" class="lock-button" :class="{active:contextLocked}" :title="contextLocked ? '继续自动跟随新消息' : '锁定当前分析对象'" @click="toggleContextLock">{{ contextLocked ? '继续跟随' : '锁定' }}</button>
+              <button class="icon-button" :title="manualMode ? '关闭手动分析' : '手动选择会话'" @click="manualMode=!manualMode">{{ manualMode ? '×' : '⌕' }}</button>
+              <button class="icon-button" title="收起沟通助手" @click="toggleAssistant">‹</button>
+            </header>
+            <div class="capture-freshness" :class="{warning:captureFreshness !== 'live'}"><strong v-if="manualMode || contextLocked">{{ captureHealthLabel }}</strong>{{ captureTimeDetail }}</div>
+            <div class="assistant-tabs">
+              <button class="assistant-tab" :class="{active:assistantMode==='analysis'}" @click="assistantMode='analysis'">消息助手</button>
+              <button class="assistant-tab" :class="{active:assistantMode==='alerts'}" @click="openDesktopAlerts">实时预警<span v-if="liveAlertNewCount" class="alert-count">{{ liveAlertNewCount > 99 ? '99+' : liveAlertNewCount }}</span></button>
+            </div>
+            <div v-if="assistantMode === 'analysis'" class="assistant-scroll"><div class="assistant-body">
+              <div v-if="manualMode" class="manual-panel">
+                <div class="manual-panel-head"><strong>手动分析</strong><button class="quiet-button" @click="useLatestContext">恢复自动跟随</button></div>
+                <div class="field">
+                  <label for="person">联系人或群聊</label>
+                  <input id="person" class="control" v-model="personQuery" list="people-list" placeholder="搜索或选择" />
+                  <datalist id="people-list"><option v-for="name in filteredPeople" :key="name" :value="name"></option></datalist>
+                </div>
+                <div class="field" v-if="members.length > 1">
+                  <label for="member">群聊成员</label>
+                  <select id="member" class="control" v-model="groupMember"><option value="">选择发言人</option><option v-for="member in members" :key="member" :value="member">{{ member }}</option></select>
+                </div>
+                <div class="field"><label for="meaning-text">需要理解的消息</label><textarea id="meaning-text" v-model="meaningText" @input="scheduleTargetMatch(meaningText)" placeholder="也可以粘贴任意历史消息"></textarea></div>
+                <button class="button primary" :disabled="busy" @click="analyzeMeaning">分析并生成回复</button>
+                <div v-if="autoTargetStatus" class="inline-status">{{ autoTargetStatus }}</div>
+              </div>
+
+              <div v-if="!manualMode && !assistantContext.available" class="assistant-empty">
+                <div><div class="assistant-empty-mark">···</div><strong>{{ assistantPresence }}</strong><span>{{ assistantContext.reason || '可以选择手动分析，或等待采集到新的消息' }}</span></div>
+              </div>
+              <template v-else>
+                <div v-if="contextChanging" class="context-switching">正在切换分析对象，旧结果已清除</div>
+                <div v-if="!manualMode" class="context-meta">
+                  <span class="context-status" :class="{partial:assistantContext.is_partial}">{{ assistantContext.is_partial ? '实时摘要' : assistantContext.awaiting_reply ? '新消息' : '已回复' }}</span>
+                  <span>{{ assistantContext.speaker || assistantContext.conversation }}</span>
+                  <span>·</span><span>{{ formatListTime(assistantContext.received_at) }}</span>
+                  <span class="context-source">{{ contextSourceLabel }}</span>
+                </div>
+                <div v-if="!manualMode" class="incoming-message">{{ assistantContext.text || '当前会话暂无待处理消息' }}</div>
+
+                <div v-if="busy" class="analysis-progress"><div class="progress-line"></div>正在结合你们的历史沟通方式理解这段消息</div>
+                <div v-else-if="!manualMode && !assistantContext.awaiting_reply && !meaningResult" class="assistant-empty" style="min-height:240px;padding:20px"><div><strong>你已经回复</strong><span>等待对方的新消息，右侧会自动更新</span></div></div>
+                <template v-if="meaningResult">
+                  <section class="meaning-block">
+                    <div class="section-kicker">这段话可能的含义</div>
+                    <h2 class="meaning-primary">{{ meaningResult.likely_meaning || meaningResult.literal_meaning }}</h2>
+                    <div v-if="meaningResult.literal_meaning && meaningResult.literal_meaning !== meaningResult.likely_meaning" class="meaning-literal">字面上：{{ meaningResult.literal_meaning }}</div>
+                    <div class="meaning-tags"><span v-if="meaningResult.emotion_and_tone" class="meaning-tag">{{ meaningResult.emotion_and_tone }}</span><span v-if="meaningResult.confidence" class="meaning-tag">置信度 {{ meaningResult.confidence }}</span></div>
+                    <div v-if="meaningResult.expected_action" class="expected-action"><strong>他希望你：</strong>{{ meaningResult.expected_action }}</div>
+                  </section>
+                  <section class="reply-section">
+                    <div class="reply-section-head"><h2 class="reply-section-title">可以这样回</h2><button class="quiet-button" :disabled="busy" @click="manualMode ? analyzeMeaning() : analyzeCurrentContext(true)">重新生成</button></div>
+                    <article v-for="(option,index) in replyOptions" :key="`${option.label}-${option.text}`" class="reply-card" :class="{'primary-reply':index===0}">
+                      <div class="reply-label">{{ option.label }}</div><div class="reply-text">{{ option.text }}</div>
+                      <div class="reply-actions"><button class="reply-action" @click="copyReply(option)">复制</button><button v-if="canInsertReply" class="reply-action insert" :class="{confirm:isInsertPending(option)}" @click="insertReply(option)">{{ insertButtonLabel(option) }}</button></div>
+                    </article>
+                  </section>
+                  <details class="analysis-details">
+                    <summary>查看判断依据</summary>
+                    <div class="analysis-details-content"><div v-if="meaningResult.reply_style_notes"><strong>回复风格：</strong>{{ meaningResult.reply_style_notes }}</div><div v-if="meaningResult.notes"><strong>不确定性：</strong>{{ meaningResult.notes }}</div><div v-if="meaningResult.alternative_readings?.length"><strong>其他解读：</strong>{{ meaningResult.alternative_readings.join('；') }}</div></div>
+                  </details>
+                </template>
+                <div v-if="!manualMode && !busy && assistantContext.awaiting_reply && !meaningResult" class="inline-status"><button class="quiet-button" @click="analyzeCurrentContext(true)">立即分析这条消息</button></div>
+              </template>
+              <div v-if="notice" class="inline-status">{{ notice }}</div>
+            </div></div>
+            <div v-else class="assistant-scroll"><div class="assistant-body">
+              <div class="desktop-alert-head">
+                <div><h2>实时消息分诊</h2><div class="inline-status">{{ liveAlertEngineLabel }}</div></div>
+                <button class="icon-button" title="分析当前会话" :disabled="!assistantContext.conversation || liveAlertAnalyzing" @click="analyzeDesktopConversation">⌕</button>
+              </div>
+              <div class="field" style="display:flex;align-items:center;justify-content:space-between;margin-top:12px">
+                <label style="margin:0">显示全部会话</label>
+                <input type="checkbox" v-model="alertsAllConversations" @change="loadDesktopAlerts" />
+              </div>
+              <div class="desktop-alert-list" :class="{loading:liveAlertsLoading}">
+                <article v-for="alert in liveAlerts" :key="alert.id" class="desktop-alert-card" :class="[alert.urgency,alert.impact,alert.status]">
+                  <div class="desktop-alert-summary">{{ alert.summary }}</div>
+                  <div class="desktop-alert-meta">{{ alert.conversation }} · {{ formatListTime(alert.latest_message_at || alert.updated_at) }}</div>
+                  <div class="desktop-alert-meta">{{ alert.relation_reason }}</div>
+                  <div class="desktop-alert-tags">
+                    <span class="desktop-alert-tag" :class="alert.impact">{{ alertImpactLabel(alert.impact) }}</span>
+                    <span class="desktop-alert-tag" :class="{urgent:['critical','high','medium'].includes(alert.urgency)}">{{ alertUrgencyLabel(alert.urgency) }}</span>
+                    <span v-if="alert.action_required" class="desktop-alert-tag urgent">需要行动</span>
+                    <span v-if="alert.reply_needed" class="desktop-alert-tag">需要回复</span>
+                  </div>
+                  <div v-if="alert.actions?.length" class="desktop-alert-actions"><div v-for="(action,index) in alert.actions" :key="`${alert.id}-${index}`">{{ index+1 }}. {{ action.description }}<span v-if="action.deadline"> · {{ action.deadline }}</span></div></div>
+                  <div class="desktop-alert-meta">建议处理：{{ alert.suggested_response_window || '方便时' }} · 置信度 {{ Math.round((alert.confidence || 0) * 100) }}%</div>
+                  <div class="desktop-alert-footer"><button v-if="alert.status==='new'" class="quiet-button" @click="updateDesktopAlert(alert,'read')">标为已读</button><button class="quiet-button" @click="updateDesktopAlert(alert,'dismissed')">忽略</button></div>
+                </article>
+                <div v-if="!liveAlertsLoading && !liveAlerts.length" class="desktop-alert-empty"><div><strong>当前没有需要处理的预警</strong><div class="inline-status">新消息会在这里自动归纳</div></div></div>
+              </div>
+            </div></div>
+              </div>
+            </template>
+          </aside>
+        </section>
+
+        <section v-show="rightPanel === 'insights'" class="view panel-overlay">
+          <aside class="secondary">
+            <div class="secondary-head"><h1 class="secondary-title">会话洞察</h1><div class="secondary-count">{{ insightMode === 'persona' ? personas.length + ' 份画像' : dictionaries.length + ' 份词典' }}</div><button class="workspace-back" @click="setRightPanel('assistant')">返回微信</button></div>
+            <div class="subnav"><button :class="{active: insightMode === 'persona'}" @click="insightMode='persona'">人格画像</button><button :class="{active: insightMode === 'dictionary'}" @click="insightMode='dictionary'">表达词典</button></div>
+            <div class="library-action" :class="{loading: libraryBusy}">
+              <button v-if="insightMode === 'dictionary'" class="button" :disabled="libraryBusy" @click="generateMyDictionary()">生成 / 更新我的表达词典</button>
+              <input class="control" v-model="libraryTarget" list="people-list" placeholder="选择要分析的联系人 / 群聊" />
+              <select v-if="libraryMembers.length > 1" class="control" v-model="libraryGroupMember">
+                <option value="">请选择群聊成员</option>
+                <option v-for="member in libraryMembers" :key="member" :value="member">{{ member }}</option>
+              </select>
+              <button class="button primary" :disabled="!canGenerateLibrary" @click="generateLibrary()">{{ libraryBusy ? '正在分析…' : insightMode === 'persona' ? '生成新画像' : '生成新词典' }}</button>
+              <div v-if="libraryNotice" class="library-notice">{{ libraryNotice }}</div>
+            </div>
+            <div class="search-wrap"><input class="control" v-model="libraryQuery" placeholder="搜索联系人" /></div>
+            <div class="library-list">
+              <button v-for="item in filteredLibrary" :key="item.id" class="library-item" :class="{active: selectedLibrary && selectedLibrary.id === item.id}" @click="selectedLibraryId=item.id">
+                <div class="library-name">{{ item.display_name }}</div><div class="library-meta">{{ item.updated_at || '尚未记录更新时间' }}</div>
+              </button>
+            </div>
+          </aside>
+          <article class="detail">
+            <div v-if="selectedLibrary" class="detail-inner">
+              <header class="detail-header">
+                <div><h1>{{ selectedLibrary.display_name }}</h1><div class="detail-meta">{{ insightMode === 'persona' ? '人格画像' : '表达词典' }} · {{ selectedLibrary.updated_at }}</div></div>
+                <button class="button" :disabled="libraryBusy" @click="generateLibrary(selectedLibrary)">{{ libraryBusy ? '正在更新…' : insightMode === 'persona' ? '更新画像' : '更新词典' }}</button>
+              </header>
+              <template v-if="insightMode === 'persona'">
+                <section class="persona-quick">
+                  <div class="section-kicker">关系与沟通速览</div>
+                  <p class="persona-overview">{{ selectedLibrary.persona.overview || '暂无概述' }}</p>
+                  <div class="quick-grid">
+                    <div class="quick-block"><h2>沟通偏好</h2><ul><li v-for="item in personaQuick.communication" :key="item">{{ item }}</li></ul></div>
+                    <div class="quick-block"><h2>相处建议</h2><ul><li v-for="item in personaQuick.advice" :key="item">{{ item }}</li></ul></div>
+                    <div class="quick-block"><h2>典型表达</h2><div class="phrase-chips"><span v-for="item in personaQuick.phrases" :key="item" class="phrase-chip">{{ item }}</span></div></div>
+                    <div class="quick-block"><h2>近期关注</h2><ul><li v-for="item in personaQuick.values" :key="item">{{ item }}</li></ul></div>
+                  </div>
+                </section>
+                <details class="persona-full"><summary>查看完整画像与证据</summary><section v-for="section in personaSections" :key="section.key" class="detail-section"><h2>{{ section.label }}</h2><ul><li v-for="item in section.items" :key="item">{{ item }}</li></ul></section></details>
+              </template>
+              <template v-else>
+                <section v-if="selectedLibrary.dictionary.summary" class="detail-section"><h2>表达特点</h2><p>{{ selectedLibrary.dictionary.summary }}</p></section>
+                <section v-if="dictionaryItems.length" class="detail-section">
+                  <h2>常用表达</h2>
+                  <div class="dictionary-grid">
+                    <article v-for="(entry,index) in dictionaryItems" :key="`${entry.phrase}-${index}`" class="dictionary-entry">
+                      <h3 class="dictionary-phrase">{{ entry.phrase || '未命名表达' }}</h3>
+                      <div v-if="entry.translated_meaning" class="dictionary-row"><span class="dictionary-label">实际含义</span><span>{{ entry.translated_meaning }}</span></div>
+                      <div v-if="entry.literal_meaning" class="dictionary-row"><span class="dictionary-label">字面含义</span><span>{{ entry.literal_meaning }}</span></div>
+                      <div v-if="entry.typical_context" class="dictionary-row"><span class="dictionary-label">常见场景</span><span>{{ entry.typical_context }}</span></div>
+                      <div v-if="entry.tone" class="dictionary-row"><span class="dictionary-label">语气</span><span>{{ entry.tone }}</span></div>
+                      <div v-if="entry.examples?.length" class="dictionary-row"><span class="dictionary-label">聊天例句</span><ul class="dictionary-examples"><li v-for="example in entry.examples" :key="example">{{ example }}</li></ul></div>
+                    </article>
+                  </div>
+                </section>
+                <section v-if="!dictionaryItems.length" v-for="section in dictionarySections" :key="section.key" class="detail-section"><h2>{{ section.label }}</h2><ul><li v-for="item in section.items" :key="item">{{ item }}</li></ul></section>
+              </template>
+            </div>
+            <div v-else class="empty">还没有可查看的{{ insightMode === 'persona' ? '人格画像' : '表达词典' }}</div>
+          </article>
+        </section>
+
+        <section v-show="rightPanel === 'retention'" class="retention panel-overlay">
+          <aside class="retention-sidebar">
+            <div class="retention-side-head">
+              <h1>消息留存</h1>
+              <input class="control" v-model="retentionQuery" placeholder="搜索会话" />
+            </div>
+            <div class="conversation-list">
+              <button class="conversation-item" :class="{active: !retentionConversation}" @click="selectRetentionConversation('')">
+                <span class="conversation-avatar">全</span><span class="conversation-copy"><span class="conversation-name">全部会话</span><span class="conversation-meta"><span>图片、语音、视频和撤回</span><span>{{ retentionAllTotal }}</span></span></span>
+              </button>
+              <button v-for="conversation in filteredRetentionConversations" :key="conversation.name" class="conversation-item" :class="{active: retentionConversation === conversation.name}" @click="selectRetentionConversation(conversation.name)">
+                <span class="conversation-avatar">{{ avatarText(conversation.name) }}</span><span class="conversation-copy"><span class="conversation-name">{{ conversation.name }}</span><span class="conversation-meta"><span>{{ formatListTime(conversation.latest_at) }}</span><span>{{ conversation.count }}</span></span></span>
+              </button>
+            </div>
+          </aside>
+          <div class="retention-main">
+            <header class="retention-head">
+              <div><h2>{{ retentionConversation || '全部会话' }}</h2><div class="retention-summary">{{ retention.total }} 条 · {{ retention.playable }} 条可播放或预览 · {{ retention.pending }} 条不可用</div></div>
+              <div class="filters"><button v-for="filter in retentionFilters" :key="filter.value" :class="{active: retentionFilter === filter.value}" @click="loadRetention(filter.value)">{{ filter.label }}</button></div>
+              <button class="workspace-back" @click="setRightPanel('assistant')">返回微信</button>
+            </header>
+            <div class="message-list" :class="{loading: retentionLoading}">
+              <article v-for="item in retention.items" :key="item.id" class="retained-message">
+                <span class="sender-avatar">{{ avatarText(item.sender) }}</span>
+                <div class="message-copy">
+                  <div class="message-byline"><span class="message-sender">{{ item.sender || '待识别' }}</span><span>{{ item.conversation || '待识别会话' }}</span><span>{{ formatTime(item.message_time || item.captured_at) }}</span></div>
+                  <div class="message-bubble">
+                    <img v-if="item.kind === 'image' && item.media_url" class="message-media" :src="item.media_url" alt="留存图片" loading="lazy" />
+                    <video v-else-if="item.kind === 'video' && item.media_url" class="message-media" :src="item.media_url" controls preload="metadata"></video>
+                    <audio v-else-if="item.kind === 'voice' && item.media_url" class="message-audio" :src="item.media_url" controls preload="metadata"></audio>
+                    <div v-else-if="item.state === 'encrypted'" class="locked-media"><strong>图片原件不可用</strong><span>请在来源应用查看</span></div>
+                    <div v-else>{{ item.text || item.title }}</div>
+                    <div v-if="item.text && item.kind !== 'withdrawn'" class="message-detail">{{ item.text }}</div>
+                    <div class="message-detail"><span v-if="item.withdrawn" class="tag">已撤回</span><span v-if="item.state === 'encrypted'" class="tag pending">不可用</span><span v-if="item.size"> {{ formatBytes(item.size) }}</span><span v-if="item.filename"> · {{ item.filename }}</span></div>
+                  </div>
+                </div>
+              </article>
+              <div v-if="!retention.items.length && !retentionLoading" class="empty">当前会话和分类暂无留存内容</div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="/static/vendor/vue.global.prod.js"></script>
+    <script>
+      const { createApp } = Vue;
+      createApp({
+        data() {
+          return {
+            view: 'workbench', rightPanel: 'assistant', insightMode: 'persona', assistantMode: 'analysis', busy: false, assistantCollapsed: false,
+            people: [], personQuery: '', members: [], groupMember: '', notice: '',
+            autoTargetStatus: '', targetMatchTimer: null, autoMatchedPerson: '',
+            meaningText: '', meaningResult: null,
+            assistantContext: {available:false,reason:'正在读取最近会话'}, liveFingerprint: '',
+            captureStatus: null, connectionError: '', contextRequestVersion: 0, targetRequestVersion: 0,
+            lastAnalyzedFingerprint: '', assistantPollTimer: null, assistantPollInFlight: false, manualMode: false,
+            contextLocked: false, contextChanging: false, pendingInsertKey: '', pendingInsertTimer: null,
+            liveAlerts: [], liveAlertNewCount: 0, liveAlertEngine: null, liveAlertsLoading: false, liveAlertPollInFlight: false,
+            liveAlertAnalyzing: false, alertsAllConversations: false, liveAlertPollTimer: null,
+            desktopStatusTimer: null, desktopStatusInFlight: false,
+            personas: [], dictionaries: [], selectedLibraryId: '', libraryQuery: '',
+            libraryTarget: '', libraryMembers: [], libraryGroupMember: '', libraryBusy: false, libraryNotice: '',
+            desktopStatus: '正在连接微信窗口', retentionFilter: 'all', retentionLoading: false,
+            retention: { items: [], total: 0, playable: 0, pending: 0, conversations: [] },
+            retentionConversations: [], retentionConversation: '', retentionQuery: '', retentionAllTotal: 0,
+            retentionFilters: [
+              {value:'all',label:'全部'}, {value:'withdrawn',label:'撤回'}, {value:'voice',label:'语音'},
+              {value:'image',label:'图片'}, {value:'video',label:'视频'}
+            ],
+          };
+        },
+        computed: {
+          filteredPeople() { const q=this.personQuery.trim().toLowerCase(); return (q ? this.people.filter(x=>x.toLowerCase().includes(q)) : this.people).slice(0,80); },
+          meaningReplies() { const value=this.meaningResult?.suggested_replies; return Array.isArray(value) ? value : value ? [String(value)] : []; },
+          assistantTitle() { return (this.manualMode ? this.personQuery : this.assistantContext?.conversation) || '会话助手'; },
+          assistantPresence() {
+            if(this.manualMode)return '手动分析模式';
+            if(this.contextLocked)return '已锁定当前会话';
+            return this.captureHealthLabel;
+          },
+          captureFreshness() {
+            const capture=this.captureStatus;
+            if(this.connectionError||capture?.last_error)return 'unavailable';
+            const readable=Array.isArray(capture?.readable_shards)?capture.readable_shards.length:capture?.readable_shards;
+            if(capture?.freshness_state==='unavailable'||capture?.mode==='unavailable'||capture?.running===false||(capture?.mode==='full_messages'&&readable===0))return 'unavailable';
+            if(capture?.freshness_state==='stale'||(capture?.source_changed&&capture?.freshness_state!=='live'))return 'stale';
+            if(capture?.freshness_state==='live'&&capture?.mode==='full_messages')return 'live';
+            return 'waiting';
+          },
+          captureHealthLabel() {
+            if(this.connectionError)return `连接异常：${this.connectionError}`;
+            if(this.captureStatus?.last_error)return '采集异常 · 显示已读取记录';
+            if(this.captureFreshness==='stale')return '来源已更新 · 尚未读到最新消息';
+            if(this.captureFreshness==='unavailable')return '当前来源不可读取 · 显示已读取记录';
+            if(this.captureStatus?.mode==='partial_summary')return '仅会话摘要 · 内容可能不完整';
+            if(this.captureFreshness==='live')return this.captureStatus?.source_changed?'已切换当前微信数据位置':'已确认收到新消息';
+            if(this.captureStatus?.mode==='full_messages')return '可读取完整消息 · 等待新消息确认';
+            return '等待确认消息更新';
+          },
+          captureTimeDetail() {
+            const sourceAt=this.captureStatus?.source_latest_at;
+            const messageAt=this.captureStatus?.observed_message_latest_at||this.assistantContext?.received_at;
+            return `来源更新：${this.formatHealthTime(sourceAt)}\n最新消息：${this.formatHealthTime(messageAt)}`;
+          },
+          contextSourceLabel() { return this.assistantContext?.source === 'session_summary' ? '会话摘要 · 信息可能不完整' : '已同步记录'; },
+          desktopHasError() { return /失败|未找到|无效|错误|超时/.test(this.desktopStatus); },
+          canInsertReply() { return !this.manualMode && !this.contextChanging && Boolean(this.assistantContext?.available && this.assistantContext?.conversation && this.assistantContext?.fingerprint); },
+          replyOptions() {
+            const source=this.meaningResult?.reply_options;
+            const options=Array.isArray(source)?source.filter(x=>x&&typeof x==='object'&&String(x.text||'').trim()).map(x=>({label:String(x.label||'备选回复'),text:String(x.text).trim()})):[];
+            if(!options.length&&this.meaningResult?.suggested_reply) options.push({label:'最像你',text:String(this.meaningResult.suggested_reply)});
+            for(const [index,text] of this.meaningReplies.entries()){const value=String(text||'').trim();if(value&&!options.some(x=>x.text===value))options.push({label:index===0?'更简短':'更温和',text:value});}
+            return options.slice(0,3);
+          },
+          activeLibrary() { return this.insightMode === 'persona' ? this.personas : this.dictionaries; },
+          filteredLibrary() { const q=this.libraryQuery.trim().toLowerCase(); return q ? this.activeLibrary.filter(x=>x.display_name.toLowerCase().includes(q)) : this.activeLibrary; },
+          selectedLibrary() { return this.activeLibrary.find(x=>x.id===this.selectedLibraryId) || this.activeLibrary[0] || null; },
+          canGenerateLibrary() { return Boolean(this.libraryTarget.trim()) && !this.libraryBusy && (this.libraryMembers.length <= 1 || Boolean(this.libraryGroupMember)); },
+          filteredRetentionConversations() { const q=this.retentionQuery.trim().toLowerCase(); return q ? this.retentionConversations.filter(x=>x.name.toLowerCase().includes(q)) : this.retentionConversations; },
+          personaSections() {
+            const p=this.selectedLibrary?.persona || {};
+            const map=[['traits','人格特征'],['communication_style','沟通风格'],['emotional_patterns','情绪模式'],['values_and_topics','关注点与价值取向'],['signature_phrases','典型表达'],['how_to_communicate','相处与沟通建议'],['evidence_and_uncertainty','证据与不确定性']];
+            return map.map(([key,label])=>({key,label,items:this.asList(p[key])})).filter(x=>x.items.length);
+          },
+          dictionarySections() {
+            const d=this.selectedLibrary?.dictionary || {};
+            return Object.entries(d).filter(([key])=>!['person','sample_size','summary','items','_source'].includes(key)).map(([key,value])=>({key,label:this.labelFor(key),items:this.asList(value)})).filter(x=>x.items.length);
+          },
+          dictionaryItems() { const items=this.selectedLibrary?.dictionary?.items; return Array.isArray(items)?items.filter(item=>item&&typeof item==='object'):[]; },
+          personaQuick() { const p=this.selectedLibrary?.persona||{}; return {communication:this.asList(p.communication_style).slice(0,3),advice:this.asList(p.how_to_communicate).slice(0,4),phrases:this.asList(p.signature_phrases).slice(0,10),values:this.asList(p.values_and_topics).slice(0,3)}; },
+          liveAlertEngineLabel() { const state=this.liveAlertEngine; if(!state)return '正在读取预警状态'; if(state.analyzing)return '正在联动分析最新消息'; if(state.pending_conversations)return `等待聚合 ${state.pending_conversations} 个会话`; if(state.last_error)return `上次分析失败：${state.last_error}`; if(state.last_analyzed_at)return `上次分析 ${this.formatListTime(state.last_analyzed_at)}`; return state.running?'监听中':'预警引擎未启动'; },
+        },
+        watch: {
+          personQuery(value) { this.groupMember=''; this.members=[]; this.loadMembers(value); },
+          libraryTarget(value) { this.libraryGroupMember=''; this.libraryMembers=[]; this.loadLibraryMembers(value); },
+          insightMode() { this.selectedLibraryId=''; this.libraryQuery=''; this.libraryNotice=''; },
+          manualMode(value) {
+            ++this.contextRequestVersion;++this.targetRequestVersion;this.meaningResult=null;this.clearPendingInsert();
+            if(value)this.contextLocked=false;
+            else {this.liveFingerprint='';this.lastAnalyzedFingerprint='';this.assistantContext={available:false,reason:'正在读取最近会话'};}
+          },
+        },
+        async mounted() {
+          this._disposed=false;
+          this.setupDockObserver();
+          this._desktopReady=()=>{this.syncDock();this.refreshDesktopStatus();};
+          window.addEventListener('pywebviewready',this._desktopReady);
+          this.desktopStatusTimer=window.setInterval(()=>this.refreshDesktopStatus(),2000);
+          this.assistantPollTimer=window.setInterval(()=>{if(!document.hidden)this.pollAssistant();},750);
+          this.liveAlertPollTimer=window.setInterval(()=>{if(!document.hidden)this.loadDesktopAlerts(true);},3000);
+          // Local contact and library reads must never delay starting capture or docking.
+          await Promise.allSettled([this.loadPeople(),this.loadLibraries(),this.loadDesktopAlerts(true),this.pollAssistant(true)]);
+        },
+        beforeUnmount() {
+          this._disposed=true; ++this.contextRequestVersion; ++this.targetRequestVersion;
+          for(const timer of [this.assistantPollTimer,this.liveAlertPollTimer,this.desktopStatusTimer])if(timer)window.clearInterval(timer);
+          for(const timer of [this.pendingInsertTimer,this.targetMatchTimer,this._dockTimer])if(timer)window.clearTimeout(timer);
+          this._dockObserver?.disconnect();
+          window.removeEventListener('resize',this._dockResize);
+          window.removeEventListener('pywebviewready',this._desktopReady);
+        },
+        methods: {
+          formatHealthTime(value) {
+            if(!value)return '尚未确认';
+            const date=typeof value==='number'?new Date(value<1e12?value*1000:value):new Date(String(value).replace(' ','T'));
+            if(Number.isNaN(date.getTime()))return '尚未确认';
+            return date.toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
+          },
+          async request(url,options={}) {
+            const controller=new AbortController();
+            const timeout=(!options.method||options.method==='GET')?window.setTimeout(()=>controller.abort(),20000):null;
+            try {
+              const r=await fetch(url,{cache:'no-store',signal:controller.signal,...options,headers:{'Content-Type':'application/json',...options.headers}});
+              const data=await r.json().catch(()=>({}));
+              if(!r.ok)throw new Error(data.detail||`请求失败 ${r.status}`);
+              return data;
+            } catch(error) { if(error.name==='AbortError')throw new Error('读取超时，请检查服务连接');throw error; }
+            finally {if(timeout)window.clearTimeout(timeout);}
+          },
+          openDesktopAlerts() { this.assistantMode='alerts'; this.loadDesktopAlerts(true); },
+          async loadDesktopAlerts(silent=false) {
+            if(this.liveAlertPollInFlight)return;
+            this.liveAlertPollInFlight=true;
+            const conversation=this.alertsAllConversations?'':this.assistantContext?.conversation||'';
+            if(!silent)this.liveAlertsLoading=true;
+            try {
+              const query=new URLSearchParams({limit:'100'});
+              if(conversation)query.set('conversation',conversation);
+              const data=await this.request(`/api/live-alerts?${query}`);
+              if(conversation!==(this.alertsAllConversations?'':this.assistantContext?.conversation||''))return;
+              this.liveAlerts=Array.isArray(data.items)?data.items:[];
+              this.liveAlertNewCount=Number(data.new_count||0);this.liveAlertEngine=data.engine||null;
+            } catch(error) {if(!silent)this.notice=error.message;}
+            finally {this.liveAlertsLoading=false;this.liveAlertPollInFlight=false;}
+          },
+          async analyzeDesktopConversation() { const conversation=this.assistantContext?.conversation||''; if(!conversation)return; this.liveAlertAnalyzing=true; try { await this.request('/api/live-alerts/analyze',{method:'POST',body:JSON.stringify({conversation})}); this.notice='已加入实时预警分析队列'; window.setTimeout(()=>this.loadDesktopAlerts(true),500); } catch(error) { this.notice=error.message; } finally { this.liveAlertAnalyzing=false; } },
+          async updateDesktopAlert(alert,status) { try { await this.request(`/api/live-alerts/${encodeURIComponent(alert.id)}`,{method:'PATCH',body:JSON.stringify({status})}); await this.loadDesktopAlerts(true); } catch(error) { this.notice=error.message; } },
+          alertImpactLabel(value) { return {positive:'正向',negative:'负向',neutral:'中性',mixed:'正负混合'}[value]||'未判断'; },
+          alertUrgencyLabel(value) { return {critical:'立即处理',high:'高优先级',medium:'中优先级',low:'低优先级',none:'无需处理'}[value]||'未判断'; },
+          async loadPeople() { try{const data=await this.request('/api/people');this.people=data.people||[];}catch(error){this.notice=error.message;} },
+          async loadMembers(person) { if(!person || !this.people.includes(person)) return; try { const data=await this.request(`/api/conversation-members?person=${encodeURIComponent(person)}`); if(this.personQuery===person) this.members=data.members||[]; } catch(_) {} },
+          async loadLibraryMembers(person) { if(!person || !this.people.includes(person)) return; try { const data=await this.request(`/api/conversation-members?person=${encodeURIComponent(person)}`); if(this.libraryTarget===person) this.libraryMembers=data.members||[]; } catch(_) {} },
+          async loadLibraries() { try { const [p,d]=await Promise.all([this.request('/api/personas'),this.request('/api/dictionaries')]); this.personas=p.personas||[]; this.dictionaries=d.dictionaries||[]; } catch(error) { this.notice=error.message; } },
+          payload(extra={}) { return {csv_path:this.csvPath||null,source_format:this.sourceFormat||null,person:this.personQuery.trim(),group_member:this.groupMember||null,analysis_scope:this.groupMember?'group_member':'conversation',...extra}; },
+          async pollAssistant(initial=false) {
+            if(this.assistantPollInFlight)return;
+            this.assistantPollInFlight=true;
+            try {
+              const state=await this.request('/api/live-state');
+              this.captureStatus=state.capture||null;this.connectionError='';
+              if(state.fingerprint===this.liveFingerprint||this.manualMode||this.contextLocked)return;
+              if(await this.refreshAssistantContext(initial))this.liveFingerprint=state.fingerprint;
+            } catch(error) {this.connectionError=error.message;}
+            finally {this.assistantPollInFlight=false;}
+          },
+          async refreshAssistantContext(initial=false) {
+            const requestVersion=++this.contextRequestVersion;
+            try {
+              const context=await this.request('/api/assistant-context');
+              if(requestVersion!==this.contextRequestVersion||this.manualMode||this.contextLocked||this._disposed)return false;
+              const changed=context.fingerprint&&context.fingerprint!==this.assistantContext?.fingerprint;
+              const conversationChanged=context.conversation!==this.assistantContext?.conversation;
+              this.assistantContext=context;
+              if(!context.available){this.meaningResult=null;this.clearPendingInsert();return true;}
+              if(!changed)return true;
+              this.clearPendingInsert();
+              if(conversationChanged&&!this.alertsAllConversations){this.liveAlerts=[];this.liveAlertNewCount=0;}
+              this.meaningResult=null; this.notice='';
+              this.personQuery=context.conversation||''; this.groupMember=context.group_member||''; this.meaningText=context.text||''; this.autoMatchedPerson=context.conversation||'';
+              // Vue's person watcher clears the member; restore only for this context.
+              await this.$nextTick();
+              if(requestVersion!==this.contextRequestVersion||this.manualMode||this.contextLocked)return false;
+              this.groupMember=context.group_member||'';
+              if(context.awaiting_reply&&(!initial||context.is_recent))this.analyzeCurrentContext(false);
+              return true;
+            } catch(error) {if(requestVersion===this.contextRequestVersion)this.connectionError=error.message;return false;}
+          },
+          async useLatestContext() { this.manualMode=false; this.contextLocked=false; await this.$nextTick();await this.refreshAssistantContext(false); },
+          async toggleContextLock() { ++this.contextRequestVersion;this.contextLocked=!this.contextLocked; this.clearPendingInsert(); this.notice=this.contextLocked?`已锁定「${this.assistantTitle}」，新消息暂不切换分析对象`:'已恢复自动跟随'; if(!this.contextLocked)await this.refreshAssistantContext(false); },
+          async toggleAssistant() { this.assistantCollapsed=!this.assistantCollapsed; await this.$nextTick(); this.syncDock(); },
+          scheduleTargetMatch(text) { ++this.targetRequestVersion;clearTimeout(this.targetMatchTimer); if(!String(text||'').trim()){this.autoTargetStatus='';return;} this.targetMatchTimer=setTimeout(()=>this.resolveTarget(text),350); },
+          async resolveTarget(text) {
+            const version=++this.targetRequestVersion;
+            try {
+              const data=await this.request('/api/resolve-analysis-target',{method:'POST',body:JSON.stringify({text})});
+              if(version!==this.targetRequestVersion||text!==this.meaningText)return;
+              if(!data.matched){this.autoTargetStatus=data.reason||'未自动识别角色';return;}
+              if(!this.personQuery||this.personQuery===this.autoMatchedPerson){
+                this.personQuery=data.person;this.autoMatchedPerson=data.person;
+                await this.$nextTick();
+                if(version!==this.targetRequestVersion||text!==this.meaningText||this.personQuery!==data.person)return;
+                this.groupMember=data.group_member||'';
+              }
+              this.autoTargetStatus=`已自动识别：${data.speaker}${data.is_group?' · '+data.person:''}`;
+            } catch(error){if(version===this.targetRequestVersion)this.autoTargetStatus=`自动识别失败：${error.message}`;}
+          },
+          async analyzeCurrentContext(force=false) {
+            const context=this.assistantContext;
+            if(this.manualMode||!context?.available||!context.text||!context.conversation||this.busy)return;
+            if(!force&&context.fingerprint===this.lastAnalyzedFingerprint)return;
+            const requestedFingerprint=context.fingerprint;
+            this.busy=true; this.notice='';
+            try {
+              const result=await this.request('/api/translate',{method:'POST',body:JSON.stringify({csv_path:this.csvPath||null,source_format:this.sourceFormat||null,person:context.conversation,group_member:context.group_member||null,analysis_scope:context.group_member?'group_member':'conversation',text:context.text,message_ids:context.message_ids||[]})});
+              if(!this.manualMode&&this.assistantContext?.fingerprint===requestedFingerprint){this.meaningResult=result;this.lastAnalyzedFingerprint=requestedFingerprint;}
+            } catch(error) { if(this.assistantContext?.fingerprint===requestedFingerprint)this.notice=error.message; }
+            finally {
+              this.busy=false;
+              if(!this._disposed&&!this.manualMode&&this.assistantContext?.fingerprint!==requestedFingerprint&&this.assistantContext?.awaiting_reply)window.setTimeout(()=>this.analyzeCurrentContext(false),0);
+            }
+          },
+          async analyzeMeaning() {
+            if(this.busy)return;
+            if(!this.meaningText.trim()){this.notice='请粘贴需要理解和回复的消息';return;}
+            if(!this.personQuery.trim())await this.resolveTarget(this.meaningText);
+            if(!this.personQuery.trim()){this.notice='未能识别角色，请手动选择分析对象';return;}
+            if(this.members.length>1&&!this.groupMember){this.notice='请选择具体发言人，再分析这条群聊消息';return;}
+            const identity=JSON.stringify([this.personQuery,this.groupMember,this.meaningText]);
+            const stillCurrent=()=>this.manualMode&&identity===JSON.stringify([this.personQuery,this.groupMember,this.meaningText]);
+            this.busy=true;this.notice='正在理解消息';this.meaningResult=null;
+            try {
+              const result=await this.request('/api/translate',{method:'POST',body:JSON.stringify(this.payload({text:this.meaningText}))});
+              if(stillCurrent()){this.meaningResult=result;this.notice='分析完成';}
+            } catch(error){if(stillCurrent())this.notice=error.message;}
+            finally{this.busy=false;}
+          },
+          async recordReply(option,action) { try { await this.request('/api/reply-feedback',{method:'POST',body:JSON.stringify({csv_path:this.csvPath||null,source_format:this.sourceFormat||null,conversation:this.manualMode?this.personQuery:this.assistantContext?.conversation,speaker:this.manualMode?this.groupMember||null:this.assistantContext?.speaker||null,source_text:this.manualMode?this.meaningText:this.assistantContext?.text,reply_text:option.text,label:option.label,action})}); } catch(_) {} },
+          async copyReply(option) { if(!option?.text)return; await navigator.clipboard.writeText(option.text); await this.recordReply(option,'copied'); this.notice='回复已复制'; },
+          insertKey(option) { return `${this.assistantContext?.fingerprint||''}:${String(option?.text||'')}`; },
+          isInsertPending(option) { return this.pendingInsertKey===this.insertKey(option); },
+          insertButtonLabel(option) { return this.isInsertPending(option)?`确认放入「${this.assistantContext.conversation}」`:`放入「${this.assistantContext.conversation}」`; },
+          clearPendingInsert() { this.pendingInsertKey=''; if(this.pendingInsertTimer){window.clearTimeout(this.pendingInsertTimer);this.pendingInsertTimer=null;} },
+          async insertReply(option) {
+            if(!option?.text||!this.canInsertReply)return;
+            const expected={conversation:this.assistantContext.conversation,fingerprint:this.assistantContext.fingerprint};
+            let current;
+            try { current=await this.request(`/api/assistant-context?t=${Date.now()}`); }
+            catch(error) { await this.copyReply(option); this.notice=`无法确认当前会话，回复已复制：${error.message}`; return; }
+            if(!current.available||current.conversation!==expected.conversation||current.fingerprint!==expected.fingerprint){
+              this.clearPendingInsert(); this.meaningResult=null; this.assistantContext=current;
+              await this.copyReply(option); this.notice='检测到会话或新消息已变化，回复已复制，请确认对象后再使用'; return;
+            }
+            const key=this.insertKey(option);
+            if(this.pendingInsertKey!==key){
+              this.clearPendingInsert(); this.pendingInsertKey=key;
+              this.pendingInsertTimer=window.setTimeout(()=>this.clearPendingInsert(),6000);
+              this.notice=`请确认微信当前打开的是「${expected.conversation}」，再次点击后只会放入草稿，不会发送`;
+              return;
+            }
+            this.clearPendingInsert();
+            const result=await this.invokeDesktop('insert_wechat_text',{text:option.text,conversation:expected.conversation,fingerprint:expected.fingerprint});
+            if(result?.ok){await this.recordReply(option,'inserted');this.notice=result.message||`已放入「${expected.conversation}」输入框，请确认后发送`;return;}
+            await this.copyReply(option);this.notice='桌面插入不可用，回复已复制';
+          },
+          async copyText(text) { if(!text)return; return this.copyReply({label:'已选择',text}); },
+          async launchApp(app) { if(app!=='wechat')return; this.view='workbench'; await this.invokeDesktop('dock_wechat'); await this.$nextTick(); this.syncDock(); },
+          async setRightPanel(panel) {
+            this.rightPanel=panel; this.clearPendingInsert();
+            if(panel==='retention')this.loadRetention(this.retentionFilter);
+            if(panel==='insights')this.loadLibraries();
+            await this.$nextTick();
+            if(panel==='assistant'){await this.invokeDesktop('dock_wechat');this.syncDock();}
+            else await this.invokeDesktop('hide_wechat');
+          },
+          async invokeDesktop(method,arg) { const api=window.pywebview?.api; if(!api?.[method]) return null; try { const result=arg===undefined?await api[method]():await api[method](arg); if(result?.message) this.desktopStatus=result.message; return result; } catch(error){this.desktopStatus=String(error); return null;} },
+          setupDockObserver() { const node=document.getElementById('wechat-stage');if(!node)return;this._dockResize=()=>this.syncDock();this._dockObserver=new ResizeObserver(this._dockResize);this._dockObserver.observe(node);window.addEventListener('resize',this._dockResize);this._dockTimer=setTimeout(this._dockResize,500); },
+          syncDock() { const node=document.getElementById('wechat-stage'); if(!node)return; const r=node.getBoundingClientRect(); this.invokeDesktop('set_dock_rect',{x:r.left,y:r.top,width:r.width,height:r.height}); },
+          async refreshDesktopStatus(){if(this.desktopStatusInFlight)return;this.desktopStatusInFlight=true;try{const result=await this.invokeDesktop('get_status');if(result?.message)this.desktopStatus=result.message;}finally{this.desktopStatusInFlight=false;}},
+          async loadRetention(filter){ this.retentionFilter=filter; this.retentionLoading=true; try{const query=new URLSearchParams({kind:filter,limit:'200'}); if(this.retentionConversation)query.set('conversation',this.retentionConversation); const data=await this.request(`/api/retained-assets?${query}`); this.retention=data; this.retentionConversations=data.conversations||[]; if(!this.retentionConversation)this.retentionAllTotal=data.total||0;}catch(error){this.notice=error.message;}finally{this.retentionLoading=false;} },
+          selectRetentionConversation(name){ this.retentionConversation=name; this.loadRetention(this.retentionFilter); },
+          async generateMyDictionary() {
+            this.libraryBusy=true; this.libraryNotice='正在准备我的表达词典';
+            try {
+              let job=await this.request('/api/my-dictionary-jobs',{method:'POST',body:JSON.stringify({})});
+              while(['queued','running'].includes(job.status)) {
+                this.libraryNotice=`${job.stage||'后台分析中'} · ${job.progress||0}%`;
+                await new Promise(resolve=>setTimeout(resolve,1200));
+                job=await this.request(`/api/dictionary-jobs/${encodeURIComponent(job.id)}`);
+              }
+              if(job.status!=='completed') throw new Error(job.error||'我的表达词典生成失败');
+              await this.loadLibraries(); this.libraryNotice='我的表达词典已保存并接入含义分析';
+            } catch(error) { this.libraryNotice=error.message; } finally { this.libraryBusy=false; }
+          },
+          async generateLibrary(item=null) {
+            this.libraryBusy=true;
+            this.libraryNotice=this.insightMode==='persona'?'正在准备人格画像分析':'正在生成表达词典';
+            try {
+              if(this.insightMode==='dictionary' && item?.is_mine) {
+                await this.generateMyDictionary();
+                return;
+              } else if(this.insightMode==='persona' && item?.is_mine) {
+                await this.request('/api/my-persona',{method:'POST',body:JSON.stringify({})});
+              } else {
+                const source=item?.source||{};
+                const person=String(source.person||item?.display_name||this.libraryTarget).trim();
+                const groupMember=source.group_member||(!item?this.libraryGroupMember:'')||null;
+                if(!person) throw new Error('请选择要分析的联系人');
+                if(!item && this.libraryMembers.length>1 && !groupMember) throw new Error('群聊需要先选择一名成员');
+                const payload={person,group_member:groupMember,analysis_scope:source.analysis_scope||(groupMember?'group_member':'conversation')};
+                if(this.insightMode==='persona') {
+                  let job=await this.request('/api/persona-jobs',{method:'POST',body:JSON.stringify(payload)});
+                  while(['queued','running'].includes(job.status)) {
+                    this.libraryNotice=`${job.stage||'后台分析中'} · ${job.progress||0}%`;
+                    await new Promise(resolve=>setTimeout(resolve,1200));
+                    job=await this.request(`/api/persona-jobs/${encodeURIComponent(job.id)}`);
+                  }
+                  if(job.status!=='completed') throw new Error(job.error||'人格画像分析失败');
+                } else {
+                  let job=await this.request('/api/dictionary-jobs',{method:'POST',body:JSON.stringify(payload)});
+                  while(['queued','running'].includes(job.status)) {
+                    this.libraryNotice=`${job.stage||'后台分析中'} · ${job.progress||0}%`;
+                    await new Promise(resolve=>setTimeout(resolve,1200));
+                    job=await this.request(`/api/dictionary-jobs/${encodeURIComponent(job.id)}`);
+                  }
+                  if(job.status!=='completed') throw new Error(job.error||'表达词典生成失败');
+                }
+              }
+              await this.loadLibraries();
+              this.libraryNotice=this.insightMode==='persona'?'人格画像已保存':'表达词典已保存';
+            } catch(error) {
+              this.libraryNotice=error.message;
+            } finally {
+              this.libraryBusy=false;
+            }
+          },
+          asList(value){ if(Array.isArray(value)) return value.map(x=>typeof x==='object'?JSON.stringify(x):String(x)); if(value&&typeof value==='object') return Object.entries(value).map(([k,v])=>`${this.labelFor(k)}：${typeof v==='object'?JSON.stringify(v):v}`); return value?[String(value)]:[]; },
+          labelFor(key){ const labels={slang_terms:'高频表达',phrases:'典型短语',entries:'词条',meaning:'含义',usage:'使用方式',examples:'示例',communication_habits:'表达习惯'}; return labels[key]||String(key).replaceAll('_',' '); },
+          avatarText(value){ const text=String(value||'?').trim(); return text.slice(-2); },
+          formatListTime(value){ if(!value)return ''; const d=new Date(String(value).replace(' ','T')); if(Number.isNaN(d.getTime()))return ''; const now=new Date(); return d.toDateString()===now.toDateString()?d.toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit',hour12:false}):`${d.getMonth()+1}/${d.getDate()}`; },
+          formatTime(value){ if(!value) return '时间未知'; const d=new Date(String(value).replace(' ','T')); return Number.isNaN(d.getTime())?value:d.toLocaleString('zh-CN',{hour12:false}); },
+          formatBytes(value){ const n=Number(value)||0; if(n<1024)return `${n} B`; if(n<1048576)return `${(n/1024).toFixed(1)} KB`; return `${(n/1048576).toFixed(1)} MB`; },
+        },
+      }).mount('.app');
+    </script>
+  </body>
+</html>

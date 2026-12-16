@@ -1,0 +1,5 @@
+# Separate tools/asr-runtime venv; never required by the UI executable.
+faster-whisper==1.2.1
+ctranslate2==4.8.5
+# PyAV 19 removed metadata_errors, which faster-whisper 1.2.1 still uses.
+av==16.1.0

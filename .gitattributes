@@ -1,0 +1,20 @@
+# SHA-256 URLs in pet.html must also match on Windows checkouts.
+web/*.js text eol=lf
+web/*.css text eol=lf
+web/*.svg text eol=lf
+web/pet.html text eol=lf
+web/vendor/*.js text eol=lf
+web/vendor/*.LICENSE text eol=lf
+web/vendor/*.css text eol=lf
+web/vendor/*.json text eol=lf
+web/*.html text eol=lf
+*.py text eol=lf
+*.md text eol=lf
+*.txt text eol=lf
+*.cjs text eol=lf
+*.spec text eol=lf
+*.yaml text eol=lf
+*.csv text eol=lf
+*.c text eol=lf
+*.ps1 text eol=crlf
+*.iss text eol=crlf

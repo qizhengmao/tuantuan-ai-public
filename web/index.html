@@ -1,0 +1,3735 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>团团 AI · 沟通工作台</title>
+    <link rel="icon" type="image/svg+xml" href="/static/pet-icon.svg?v=682fa48b68491410" />
+    <link rel="stylesheet" href="/static/vendor/element-plus.css" />
+    <style>
+      :root {
+        /* Tuantuan: mint accents, milk-white surfaces, deep teal text. */
+        --el-color-primary: var(--accent);
+        --el-color-primary-rgb: 35, 123, 94;
+        --el-color-primary-light-3: #659f80;
+        --el-color-primary-light-5: #93bda0;
+        --el-color-primary-light-7: #bdd8c2;
+        --el-color-primary-light-8: #d1e5d3;
+        --el-color-primary-light-9: var(--accent-soft);
+        --el-color-primary-dark-2: var(--accent-dark);
+        --el-text-color-primary: var(--ink);
+        --el-text-color-regular: var(--muted);
+        --el-text-color-secondary: var(--muted);
+        --el-text-color-placeholder: var(--faint);
+        --el-border-color: var(--line);
+        --el-border-color-light: #e2ece0;
+        --el-border-color-lighter: #eaf1e6;
+        --el-bg-color: var(--surface);
+        --el-bg-color-overlay: var(--surface);
+        --el-fill-color-blank: var(--surface);
+        --el-fill-color-light: var(--surface-soft);
+        --el-fill-color-lighter: var(--canvas);
+        --ink: #173e35;
+        --muted: #526e63;
+        --faint: #627b6e;
+        --line: #d5e5d9;
+        --canvas: #f7f8f0;
+        --surface: #fffef8;
+        --surface-soft: #f1f6ed;
+        --accent: #237b5e;
+        --accent-dark: #19634b;
+        --accent-soft: #e7f4e9;
+        --blue: #237b5e;
+        --rail: #1d3d34;
+        --warning: #b6652b;
+        --shadow-soft: 0 12px 32px rgb(20 40 34 / 8%);
+      }
+      * { box-sizing: border-box; }
+      html, body, #app { height: 100%; }
+      body {
+        margin: 0;
+        overflow: hidden;
+        background: var(--canvas);
+        color: var(--ink);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      button, input, textarea { font: inherit; }
+      .wechat-shell {
+        display: grid;
+        grid-template-columns: 72px clamp(252px, 22vw, 320px) minmax(0, 1fr) clamp(330px, 27vw, 410px);
+        height: 100vh;
+        min-height: 0;
+        background: var(--canvas);
+      }
+      .rail {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 18px 0 16px;
+        background: var(--rail);
+        color: #b6d4c4;
+      }
+      .avatar {
+        width: 40px;
+        height: 40px;
+        border: 1px solid rgb(255 255 255 / 18%);
+        border-radius: 12px;
+        display: grid;
+        place-items: center;
+        color: #fff;
+        font-size: 17px;
+        font-weight: 800;
+        background: #237b5e;
+        box-shadow: 0 8px 20px rgb(0 0 0 / 18%);
+      }
+      .rail-icon {
+        width: 42px;
+        height: 42px;
+        margin-top: 14px;
+        border: 0;
+        border-radius: 12px;
+        display: grid;
+        place-items: center;
+        color: #b6d4c4;
+        background: transparent;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: default;
+        transition: background .18s ease, color .18s ease;
+      }
+      .rail-icon.active, .rail-icon:hover {
+        color: #f4fff0;
+        background: rgb(35 123 94 / 20%);
+      }
+      .rail-icon:last-child { margin-top: auto; }
+      .persona-library {
+        grid-column: 2 / -1;
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr);
+        height: 100vh;
+        min-width: 0;
+        min-height: 0;
+        background: var(--surface);
+      }
+      .persona-library-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 18px;
+        min-height: 76px;
+        padding: 14px 28px;
+        border-bottom: 1px solid var(--line);
+      }
+      .persona-library-title { font-size: 20px; font-weight: 780; }
+      .persona-library-subtitle { margin-top: 4px; color: var(--muted); font-size: 12px; }
+      .persona-analyze-area { width: min(720px, 100%); }
+      .persona-analyze-controls {
+        display: grid;
+        grid-template-columns: minmax(220px, 1fr) minmax(180px, .8fr) auto;
+        gap: 8px;
+      }
+      .persona-job-progress { margin-top: 9px; }
+      .persona-job-status {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 5px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .persona-library-body {
+        display: grid;
+        grid-template-columns: minmax(280px, 340px) minmax(0, 1fr);
+        min-height: 0;
+      }
+      .persona-index {
+        min-height: 0;
+        overflow: auto;
+        padding: 18px 14px;
+        border-right: 1px solid var(--line);
+        background: var(--surface-soft);
+      }
+      .persona-list-item {
+        width: 100%;
+        margin-bottom: 8px;
+        padding: 13px 14px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        color: var(--ink);
+        text-align: left;
+        background: var(--surface);
+        cursor: pointer;
+      }
+      .persona-list-item.active { border-color: var(--accent); background: var(--accent-soft); }
+      .persona-list-name { font-size: 14px; font-weight: 750; }
+      .persona-list-meta { margin-top: 6px; color: var(--muted); font-size: 11px; }
+      .persona-list-overview {
+        display: -webkit-box;
+        margin-top: 7px;
+        overflow: hidden;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.5;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+      }
+      .persona-detail {
+        min-width: 0;
+        min-height: 0;
+        overflow: auto;
+        padding: 28px clamp(24px, 4vw, 56px) 44px;
+      }
+      .persona-detail-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
+      .persona-detail h2 { margin: 0; font-size: 22px; letter-spacing: 0; }
+      .persona-detail-meta { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 8px; color: var(--muted); font-size: 12px; }
+      .persona-detail-section { max-width: 920px; margin-top: 28px; }
+      .persona-detail-section h3 { margin: 0 0 10px; font-size: 15px; letter-spacing: 0; }
+      .persona-detail-section p { margin: 0; line-height: 1.8; }
+      .persona-detail-section ul { margin: 0; padding-left: 20px; }
+      .persona-detail-section li { margin-bottom: 8px; line-height: 1.65; }
+      .session-list {
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr);
+        min-width: 0;
+        min-height: 0;
+        border-right: 1px solid var(--line);
+        background: var(--surface-soft);
+      }
+      .search-bar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 18px 16px 12px;
+      }
+      .search-bar .el-input { flex: 1; min-width: 0; }
+      .session-count {
+        padding: 0 16px 11px;
+        color: var(--faint);
+        font-size: 11px;
+        letter-spacing: 0;
+      }
+      .session-scroll {
+        min-height: 0;
+        overflow: auto;
+        scrollbar-gutter: stable;
+      }
+      .session-item {
+        display: grid;
+        grid-template-columns: 42px minmax(0, 1fr);
+        gap: 11px;
+        padding: 12px 14px;
+        border-left: 3px solid transparent;
+        cursor: pointer;
+        transition: background .16s ease, border-color .16s ease;
+      }
+      .session-item:hover { background: #edf5e9; }
+      .session-item.active {
+        border-left-color: var(--accent);
+        background: #e7f4e9;
+      }
+      .session-avatar, .bubble-avatar {
+        display: grid;
+        place-items: center;
+        color: #fff;
+        font-weight: 800;
+        background: var(--accent);
+      }
+      .session-avatar {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        font-size: 15px;
+      }
+      .session-title-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 7px;
+        min-width: 0;
+      }
+      .session-title-main {
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+      .session-name {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: 14px;
+        font-weight: 650;
+      }
+      .pin-button {
+        width: 18px;
+        padding: 0;
+        border: 0;
+        color: #829c8d;
+        background: transparent;
+        cursor: pointer;
+        font-size: 12px;
+        line-height: 1;
+      }
+      .pin-button.active { color: var(--warning); }
+      .session-time {
+        flex: 0 0 auto;
+        color: var(--faint);
+        font-size: 11px;
+      }
+      .session-trailing {
+        display: flex;
+        flex: 0 0 auto;
+        align-items: center;
+        gap: 6px;
+      }
+      .unread-badge {
+        display: inline-grid;
+        min-width: 18px;
+        height: 18px;
+        padding: 0 5px;
+        place-items: center;
+        border-radius: 9px;
+        color: #fff;
+        background: #fa5151;
+        font-size: 10px;
+        font-weight: 700;
+        line-height: 18px;
+      }
+      .session-preview {
+        margin-top: 5px;
+        overflow: hidden;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.35;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .chat-pane {
+        display: grid;
+        grid-template-rows: 76px 46px minmax(0, 1fr) 166px;
+        height: 100vh;
+        min-width: 0;
+        min-height: 0;
+        overflow: hidden;
+        background: var(--canvas);
+      }
+      .chat-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        min-width: 0;
+        padding: 0 24px;
+        border-bottom: 1px solid var(--line);
+        background: var(--surface);
+      }
+      .chat-heading { min-width: 0; }
+      .chat-title {
+        overflow: hidden;
+        color: var(--ink);
+        font-size: 19px;
+        font-weight: 750;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .chat-subtitle {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        margin-top: 5px;
+        overflow: hidden;
+        color: var(--muted);
+        font-size: 12px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .status-dot {
+        width: 7px;
+        height: 7px;
+        flex: 0 0 auto;
+        border-radius: 50%;
+        background: var(--accent);
+      }
+      .status-dot.warning { background: var(--warning); }
+      .header-quick-actions { display: flex; align-items: center; gap: 10px; flex: 0 0 auto; }
+      .data-strip {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        min-width: 0;
+        padding: 7px 22px;
+        border-bottom: 1px solid var(--line);
+        background: #f1f8ed;
+      }
+      .data-strip .path-input { flex: 0 1 140px; min-width: 100px; }
+      .data-strip .el-upload { flex: 0 0 auto; }
+      .data-state {
+        display: flex;
+        flex: 1 1 240px;
+        align-items: center;
+        gap: 6px;
+        min-width: 0;
+        margin-left: 0;
+        color: var(--muted);
+        font-size: 11px;
+        line-height: 1.35;
+      }
+      .data-state strong { color: var(--ink); font-weight: 650; }
+      .data-state.stale { color: var(--warning); }
+      .data-state-copy { display: grid; gap: 2px; min-width: 0; }
+      .data-state-main { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .data-state-detail { overflow: hidden; color: var(--faint); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+      .data-state.stale .data-state-detail { color: #a87958; }
+      .chat-body {
+        min-height: 0;
+        max-height: 100%;
+        overflow-x: hidden;
+        overflow-y: auto;
+        padding: 24px 28px 28px;
+        scrollbar-gutter: stable;
+        scrollbar-width: thin;
+        scrollbar-color: #adc5b7 transparent;
+      }
+      .empty-state {
+        max-width: 360px;
+        margin: 80px auto 0;
+        color: var(--muted);
+        text-align: center;
+      }
+      .empty-state p:first-child { color: var(--ink); font-size: 16px; font-weight: 700; }
+      .message-date {
+        width: max-content;
+        margin: 2px auto 18px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        color: var(--faint);
+        background: rgb(255 254 248 / 70%);
+        font-size: 11px;
+      }
+      .bubble-row {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        margin-bottom: 20px;
+      }
+      .bubble-row.mine { flex-direction: row-reverse; }
+      .bubble-row.selected .bubble {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 2px rgb(35 123 94 / 12%);
+      }
+      .message-select-button {
+        display: grid;
+        width: 22px;
+        height: 22px;
+        flex: 0 0 auto;
+        place-items: center;
+        margin-top: 8px;
+        border: 1px solid #adc5b7;
+        border-radius: 50%;
+        color: transparent;
+        background: var(--surface);
+        cursor: pointer;
+      }
+      .bubble-row:not(.selection-mode) .message-select-button { display: none; }
+      .message-select-button.active {
+        border-color: var(--accent);
+        color: white;
+        background: var(--accent);
+      }
+      .selection-toolbar {
+        position: sticky;
+        z-index: 3;
+        top: 0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: max-content;
+        max-width: 100%;
+        margin: 0 auto 18px;
+        padding: 8px 10px;
+        border: 1px solid #a9d4b9;
+        border-radius: 8px;
+        background: rgb(255 254 248 / 96%);
+        box-shadow: 0 8px 24px rgb(35 78 62 / 12%);
+      }
+      .selection-count { margin-right: 4px; color: var(--muted); font-size: 12px; }
+      .bubble-avatar {
+        width: 36px;
+        height: 36px;
+        flex: 0 0 auto;
+        border-radius: 11px;
+        font-size: 12px;
+      }
+      .bubble-row.mine .bubble-avatar { background: var(--blue); }
+      .bubble-wrap { max-width: min(74%, 720px); min-width: 0; }
+      .bubble-time {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        margin: 1px 0 6px;
+        color: var(--faint);
+        font-size: 11px;
+      }
+      .partial-message-label { color: #b97835; font-weight: 650; }
+      .bubble-row.mine .bubble-time { justify-content: flex-end; }
+      .bubble {
+        position: relative;
+        padding: 11px 14px;
+        border: 1px solid #d5e5d9;
+        border-radius: 4px 14px 14px 14px;
+        color: var(--ink);
+        background: var(--surface);
+        line-height: 1.65;
+        white-space: pre-wrap;
+        word-break: break-word;
+        cursor: pointer;
+        box-shadow: 0 3px 12px rgb(35 59 52 / 4%);
+        transition: border-color .16s ease, box-shadow .16s ease;
+      }
+      .bubble:hover { border-color: #a2d5b7; box-shadow: 0 5px 16px rgb(35 120 84 / 11%); }
+      .bubble-row.mine .bubble {
+        border-color: #b6dcc3;
+        border-radius: 14px 4px 14px 14px;
+        background: #dcf1df;
+      }
+      .bubble.partial {
+        border-style: dashed;
+        border-color: #e4c69f;
+        background: #fffaf1;
+      }
+      .media-bubble { padding: 7px; overflow: hidden; }
+      .media-bubble img, .media-bubble video {
+        display: block;
+        width: min(100%, 420px);
+        max-height: 480px;
+        border-radius: 4px;
+        object-fit: contain;
+        background: #111;
+      }
+      .voice-player {
+        display: flex;
+        width: clamp(170px, 24vw, 300px);
+        min-height: 42px;
+        align-items: center;
+        gap: 10px;
+        padding: 7px 10px;
+        border-radius: 4px;
+        color: var(--accent-dark);
+        background: rgb(255 254 248 / 55%);
+      }
+      .voice-player svg { width: 20px; height: 20px; flex: 0 0 auto; }
+      .voice-player-copy { display: grid; flex: 1; gap: 1px; min-width: 0; }
+      .voice-player-copy strong { font-size: 13px; font-weight: 700; }
+      .voice-player-copy small { color: var(--muted); font-size: 11px; }
+      .voice-transcript {
+        max-width: 420px;
+        margin: 5px 2px 0;
+        padding: 8px 9px;
+        border-top: 1px solid rgb(85 128 111 / 14%);
+        color: var(--ink);
+        font-size: 12px;
+        line-height: 1.6;
+      }
+      .voice-transcript.empty { color: var(--faint); }
+      .media-placeholder {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        min-width: 160px;
+        padding: 7px 8px;
+        color: var(--muted);
+      }
+      .media-placeholder svg { width: 18px; height: 18px; flex: 0 0 auto; }
+      .media-caption { padding: 7px 7px 2px; color: var(--muted); font-size: 11px; }
+      .message-context-menu {
+        position: fixed;
+        z-index: 1000;
+        display: grid;
+        width: 150px;
+        padding: 5px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: var(--surface);
+        box-shadow: 0 12px 30px rgb(22 49 40 / 18%);
+      }
+      .message-context-menu button {
+        display: flex;
+        min-height: 34px;
+        align-items: center;
+        gap: 9px;
+        padding: 7px 9px;
+        border: 0;
+        border-radius: 4px;
+        color: var(--ink);
+        text-align: left;
+        background: transparent;
+        cursor: pointer;
+      }
+      .message-context-menu button:hover { background: #e7f4e9; }
+      .message-context-menu svg { width: 16px; height: 16px; }
+      .composer {
+        padding: 10px 22px 15px;
+        border-top: 1px solid var(--line);
+        background: var(--surface);
+      }
+      .composer-tools { display: flex; gap: 5px; margin-bottom: 7px; }
+      .composer-tool {
+        width: 29px;
+        height: 27px;
+        border: 0;
+        border-radius: 7px;
+        color: var(--muted);
+        background: transparent;
+        font-size: 14px;
+        cursor: default;
+      }
+      .composer-tool:hover { background: #e7f4e9; color: var(--accent-dark); }
+      .composer-input { height: 73px; }
+      .composer-tip {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: 8px;
+      }
+      .ai-panel {
+        display: grid;
+        grid-template-rows: 76px minmax(0, 1fr);
+        min-width: 0;
+        min-height: 0;
+        border-left: 1px solid var(--line);
+        background: var(--surface);
+      }
+      .ai-header {
+        padding: 17px 20px 13px;
+        border-bottom: 1px solid var(--line);
+      }
+      .ai-title { color: var(--ink); font-size: 16px; font-weight: 780; }
+      .ai-target {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 5px;
+        overflow: hidden;
+        color: var(--muted);
+        font-size: 12px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .ai-target::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+      .ai-content { min-height: 0; overflow: auto; padding: 16px 18px 24px; scrollbar-width: thin; }
+      .function-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-bottom: 14px; }
+      .function-card {
+        min-height: 40px;
+        padding: 8px 4px;
+        border: 1px solid #d5e5d9;
+        border-radius: 8px;
+        color: var(--ink);
+        text-align: center;
+        background: #fffef8;
+        cursor: pointer;
+        transition: border-color .16s ease, background .16s ease, transform .16s ease;
+      }
+      .function-card:hover { border-color: #a2d5b7; transform: translateY(-1px); }
+      .function-card.active { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 -2px 0 var(--accent); }
+      .function-name { font-size: 12px; font-weight: 760; white-space: nowrap; }
+      .alert-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+      .alert-list { display: grid; gap: 10px; margin-top: 12px; }
+      .alert-card {
+        padding: 12px;
+        border: 1px solid #d5e5d9;
+        border-left: 4px solid #88a293;
+        border-radius: 6px;
+        background: var(--surface);
+      }
+      .alert-card.critical, .alert-card.high { border-left-color: #d84b4b; }
+      .alert-card.medium { border-left-color: #d58a36; }
+      .alert-card.positive { border-left-color: #237b5e; }
+      .alert-card.read { opacity: .72; }
+      .alert-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+      .alert-summary { color: var(--ink); font-size: 13px; font-weight: 720; line-height: 1.55; }
+      .alert-meta { margin-top: 5px; color: var(--muted); font-size: 11px; line-height: 1.45; }
+      .alert-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 9px; }
+      .alert-tag { padding: 2px 6px; border-radius: 4px; color: #365e50; background: #edf5e9; font-size: 10px; }
+      .alert-tag.negative { color: #a43535; background: #fbeaea; }
+      .alert-tag.positive { color: #19634b; background: #e7f4e9; }
+      .alert-tag.urgent { color: #9a5524; background: #fff0df; }
+      .alert-actions { display: grid; gap: 6px; margin-top: 10px; padding-top: 9px; border-top: 1px solid #edf5e9; }
+      .alert-action { color: var(--ink); font-size: 12px; line-height: 1.5; }
+      .alert-card-footer { display: flex; align-items: center; justify-content: flex-end; gap: 4px; margin-top: 8px; }
+      .alert-empty { padding: 24px 8px; color: var(--muted); text-align: center; font-size: 12px; }
+      .context-note {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 14px;
+        padding: 10px 11px;
+        border: 1px solid #dce9df;
+        border-radius: 8px;
+        color: #526e63;
+        background: #f1f8ed;
+        font-size: 11px;
+        line-height: 1.5;
+      }
+      .context-note::before { content: "i"; width: 16px; height: 16px; flex: 0 0 auto; border-radius: 50%; color: #fff; background: var(--accent); font-weight: 800; text-align: center; line-height: 16px; }
+      .section { margin-top: 16px; }
+      .section-title { margin-bottom: 8px; color: var(--ink); font-size: 13px; font-weight: 760; }
+      .engine-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+      .engine-row .el-select { flex: 1; min-width: 0; }
+      .result-box {
+        max-height: 360px;
+        overflow: auto;
+        margin-top: 12px;
+        padding: 13px;
+        border: 1px solid #d5e5d9;
+        border-radius: 8px;
+        color: var(--ink);
+        background: #f1f6ed;
+        line-height: 1.65;
+        white-space: pre-wrap;
+        word-break: break-word;
+        font-size: 12px;
+      }
+      .reply-card {
+        margin-top: 12px;
+        padding: 13px;
+        border: 1px solid #d5e5d9;
+        border-radius: 8px;
+        color: var(--ink);
+        background: #f1f6ed;
+        line-height: 1.7;
+        font-size: 12px;
+      }
+      .reply-card p { margin: 0 0 8px; }
+      .reply-card p:last-child { margin-bottom: 0; }
+      .muted { color: var(--muted); font-size: 12px; }
+      .section > .el-button { min-height: 34px; }
+      .section > .el-button:not(.is-circle) { width: 100%; }
+      .el-input__wrapper, .el-textarea__inner, .el-select__wrapper {
+        border-radius: 8px !important;
+        box-shadow: 0 0 0 1px #d5e5d9 inset !important;
+      }
+      .el-input__wrapper.is-focus, .el-textarea__inner:focus, .el-select__wrapper.is-focused { box-shadow: 0 0 0 1px var(--accent) inset !important; }
+      .el-button { border-radius: 8px; font-weight: 650; }
+      .el-button--primary { --el-button-bg-color: var(--blue); --el-button-border-color: var(--blue); --el-button-hover-bg-color: #19634b; --el-button-hover-border-color: #19634b; }
+      .el-button--success { --el-button-bg-color: var(--accent); --el-button-border-color: var(--accent); --el-button-hover-bg-color: var(--accent-dark); --el-button-hover-border-color: var(--accent-dark); }
+      .session-list .el-button.is-circle { width: 30px; height: 30px; padding: 0; }
+      .el-alert { border-radius: 9px; }
+      .session-scroll::-webkit-scrollbar, .chat-body::-webkit-scrollbar, .ai-content::-webkit-scrollbar, .result-box::-webkit-scrollbar { width: 8px; }
+      .session-scroll::-webkit-scrollbar-track, .chat-body::-webkit-scrollbar-track, .ai-content::-webkit-scrollbar-track, .result-box::-webkit-scrollbar-track { background: transparent; }
+      .session-scroll::-webkit-scrollbar-thumb, .chat-body::-webkit-scrollbar-thumb, .ai-content::-webkit-scrollbar-thumb, .result-box::-webkit-scrollbar-thumb { border: 2px solid transparent; border-radius: 8px; background: #adc5b7; background-clip: padding-box; }
+      @media (max-width: 1280px) {
+        .wechat-shell { grid-template-columns: 64px 250px minmax(0, 1fr) 350px; }
+        .chat-header { padding: 0 18px; }
+        .data-strip { padding-inline: 18px; }
+      }
+      @media (max-width: 1100px) {
+        .wechat-shell { grid-template-columns: 64px 230px minmax(0, 1fr); }
+        .ai-panel { position: fixed; z-index: 10; top: 0; right: 0; bottom: 0; width: min(370px, 88vw); box-shadow: -12px 0 30px rgb(22 44 37 / 16%); }
+        .chat-header { gap: 10px; }
+        .header-quick-actions .muted { display: none; }
+      }
+      @media (max-width: 760px) {
+        body { overflow: auto; }
+        html, body, #app { height: auto; min-height: 100%; }
+        .wechat-shell { display: block; min-height: 100vh; }
+        .rail { display: none; }
+        .persona-library { display: block; height: auto; min-height: 100vh; }
+        .persona-library-header { min-height: 76px; padding: 14px 16px; }
+        .persona-analyze-controls { grid-template-columns: minmax(0, 1fr); }
+        .persona-library-body { display: block; }
+        .persona-index { max-height: 320px; border-right: 0; border-bottom: 1px solid var(--line); }
+        .persona-detail { padding: 22px 16px 36px; }
+        .persona-detail-heading { display: grid; }
+        .session-list { height: 300px; border-right: 0; border-bottom: 1px solid var(--line); }
+        .chat-pane { height: 720px; min-height: 720px; }
+        .ai-panel { position: static; width: auto; min-height: 640px; border-left: 0; border-top: 1px solid var(--line); box-shadow: none; }
+        .chat-header { padding: 14px 16px; align-items: flex-start; }
+        .header-quick-actions { gap: 5px; }
+        .data-strip { flex-wrap: wrap; padding: 8px 14px; }
+        .data-strip .path-input { flex: 1 1 180px; }
+        .data-strip .data-state { order: 4; width: 100%; margin-left: 0; }
+        .chat-body { padding: 18px 14px 22px; }
+        .bubble-wrap { max-width: 82%; }
+        .composer { padding-inline: 14px; }
+      }
+
+      /* 2026 workspace redesign: calmer hierarchy, denser navigation, larger work area. */
+      .wechat-shell {
+        grid-template-columns: 68px 292px minmax(480px, 1fr) 372px;
+        background: var(--canvas);
+      }
+      .chat-pane.expanded { grid-column: 3 / -1; }
+      .rail {
+        padding: 16px 0 14px;
+        background: var(--rail);
+        box-shadow: inset -1px 0 rgb(255 255 255 / 5%);
+      }
+      .avatar {
+        width: 38px;
+        height: 38px;
+        border: 0;
+        border-radius: 8px;
+        font-size: 16px;
+        background: var(--accent);
+        box-shadow: none;
+      }
+      .rail-nav {
+        display: grid;
+        gap: 8px;
+        width: 100%;
+        margin-top: 22px;
+        place-items: center;
+      }
+      .rail-icon {
+        width: 42px;
+        height: 42px;
+        margin: 0;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+      .rail-icon svg { width: 20px; height: 20px; stroke-width: 1.8; }
+      .rail-icon.active {
+        color: #fff;
+        background: rgb(35 123 94 / 24%);
+        box-shadow: inset 3px 0 var(--accent);
+      }
+      .rail-status {
+        display: grid;
+        width: 34px;
+        height: 34px;
+        margin-top: auto;
+        place-items: center;
+        border: 1px solid rgb(255 255 255 / 8%);
+        border-radius: 8px;
+        background: rgb(255 254 248 / 4%);
+      }
+      .rail-status .status-dot { box-shadow: 0 0 0 4px rgb(35 123 94 / 12%); }
+      .rail-status.stale .status-dot { box-shadow: 0 0 0 4px rgb(182 101 43 / 14%); }
+      .rail-status { cursor: pointer; }
+      .identity-hint { margin-top: 5px; color: var(--muted); font-size: 10px; overflow-wrap: anywhere; }
+      .identity-hint strong { color: var(--accent); font-weight: 600; }
+      .welcome-icon { width: 44px; height: 44px; margin: 0 auto 20px; color: var(--accent); }
+      .source-help { margin: 8px 0; color: var(--muted); font-size: 11px; line-height: 1.65; }
+      .retention-tools { display: flex; flex-wrap: wrap; gap: 12px; margin: 8px 0 16px; }
+      .retention-tools .el-select { width: 220px; }
+      .retention-items { height: 60vh; overflow: auto; padding-right: 12px; }
+      .retained-card { padding: 18px 0; border-bottom: 1px solid var(--line); }
+      .retained-byline { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; }
+      .retained-byline strong { color: var(--ink); }
+      .retained-content { margin-top: 10px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+      .retained-content img, .retained-content video { display: block; max-width: min(100%, 520px); max-height: 360px; }
+      .retained-content audio { display: block; max-width: 100%; }
+      .composer-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+      .composer-status { margin-top: 8px; color: var(--muted); font-size: 11px; line-height: 1.5; overflow-wrap: anywhere; }
+      .message-tools { margin-top: 5px; display: flex; align-items: center; gap: 8px; }
+      .media-evidence { margin-top: 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); background: var(--surface); font-size: 12px; line-height: 1.6; }
+      .media-evidence-text { margin: 7px 0; max-height: 240px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+      .media-evidence-warning { color: var(--warning); font-size: 11px; }
+
+      .session-list {
+        grid-template-rows: auto minmax(0, 1fr);
+        background: var(--surface);
+      }
+      .session-top {
+        padding: 18px 16px 14px;
+        border-bottom: 1px solid var(--line);
+      }
+      .session-brand {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 15px;
+      }
+      .session-brand-name { font-size: 18px; font-weight: 760; }
+      .session-brand-meta { margin-top: 3px; color: var(--muted); font-size: 11px; }
+      .search-bar { padding: 0; }
+      .search-bar .el-input__wrapper { min-height: 36px; background: #f7f8f0; }
+      .source-panel {
+        margin-top: 12px;
+        padding: 11px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fffef8;
+      }
+      .source-panel.stale { border-color: #ead3c2; background: #fdf9f6; }
+      .source-summary { display: flex; align-items: flex-start; gap: 9px; min-width: 0; }
+      .source-summary .status-dot { margin-top: 5px; }
+      .source-copy { display: grid; min-width: 0; gap: 2px; }
+      .source-copy strong {
+        overflow: hidden;
+        font-size: 11px;
+        font-weight: 650;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .source-copy small {
+        display: -webkit-box;
+        overflow: hidden;
+        color: var(--muted);
+        font-size: 10px;
+        line-height: 1.4;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+      }
+      .source-actions { display: grid; grid-template-columns: 1fr 1.25fr; gap: 7px; margin-top: 10px; }
+      .source-actions .el-button { width: 100%; margin: 0; }
+      .source-actions .el-button span { gap: 5px; }
+      .source-actions svg { width: 14px; height: 14px; }
+      .source-advanced { margin-top: 7px; }
+      .source-advanced summary {
+        width: max-content;
+        color: var(--muted);
+        font-size: 10px;
+        cursor: pointer;
+      }
+      .source-advanced .path-input { margin-top: 7px; }
+      .source-panel .path-input .el-input__wrapper { min-height: 28px; background: transparent; }
+      .session-scroll { padding: 7px 8px 16px; }
+      .session-item {
+        grid-template-columns: 42px minmax(0, 1fr);
+        gap: 11px;
+        margin: 2px 0;
+        padding: 10px;
+        border: 0;
+        border-radius: 7px;
+      }
+      .session-item:hover { background: #edf5e9; }
+      .session-item.active { background: var(--accent-soft); box-shadow: inset 3px 0 var(--accent); }
+      .session-avatar {
+        border-radius: 8px;
+        color: #fff;
+        background: #386e59;
+      }
+      .session-item.active .session-avatar { background: var(--accent); }
+      .session-avatar, .chat-avatar, .bubble-avatar { overflow: hidden; }
+      .session-avatar img, .chat-avatar img, .bubble-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+      .wechat-state-note { margin-top: 7px; color: var(--muted); font-size: 10px; line-height: 1.5; }
+      .wechat-pin-label { margin-top: 3px; color: #526e63; font-size: 10px; }
+      .read-sync-status { color: var(--muted); font-size: 10px; line-height: 1.4; max-width: 430px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .session-name { font-size: 13px; font-weight: 680; }
+      .session-preview { margin-top: 4px; font-size: 11px; }
+      .pin-button { order: 2; opacity: 0; }
+      .session-item:hover .pin-button, .pin-button.active { opacity: 1; }
+
+      .chat-pane {
+        grid-template-rows: 80px minmax(0, 1fr) auto;
+        background: #f7f8f0;
+      }
+      .chat-header { padding: 0 22px; background: rgb(255 254 248 / 96%); }
+      .chat-identity { display: flex; align-items: center; gap: 12px; min-width: 0; }
+      .chat-avatar {
+        display: grid;
+        width: 40px;
+        height: 40px;
+        flex: 0 0 auto;
+        place-items: center;
+        border-radius: 8px;
+        color: #fff;
+        background: #386e59;
+        font-size: 14px;
+        font-weight: 750;
+      }
+      .chat-title { font-size: 17px; font-weight: 740; }
+      .chat-subtitle { margin-top: 4px; font-size: 11px; }
+      .header-quick-actions { gap: 8px; }
+      .auto-refresh-control {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        color: var(--muted);
+        font-size: 11px;
+      }
+      .header-quick-actions svg, .composer svg { width: 15px; height: 15px; }
+      .assistant-toggle span { gap: 6px; }
+      .chat-body { padding: 24px clamp(20px, 4vw, 48px) 30px; }
+      .message-date {
+        margin-bottom: 20px;
+        padding: 3px 8px;
+        border-radius: 5px;
+        background: #e7eee2;
+      }
+      .bubble-row { gap: 9px; margin-bottom: 17px; }
+      .bubble-avatar { width: 34px; height: 34px; border-radius: 8px; background: #386e59; }
+      .bubble-row.mine .bubble-avatar { background: var(--blue); }
+      .bubble-wrap { max-width: min(70%, 700px); }
+      .bubble-time { margin-bottom: 5px; font-size: 10px; }
+      .bubble {
+        padding: 10px 13px;
+        border-color: #d5e5d9;
+        border-radius: 3px 10px 10px 10px;
+        line-height: 1.6;
+        box-shadow: 0 2px 8px rgb(31 51 44 / 4%);
+      }
+      .bubble-row.mine .bubble { border-color: #a9d4b9; border-radius: 10px 3px 10px 10px; background: #dcf1df; }
+      .message-select-button { width: 20px; height: 20px; margin-top: 7px; opacity: .2; }
+      .bubble-row:hover .message-select-button, .message-select-button.active { opacity: 1; }
+      .selection-toolbar { top: 8px; border-radius: 7px; box-shadow: var(--shadow-soft); }
+      .history-loader {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        width: max-content;
+        max-width: 100%;
+        min-height: 28px;
+        margin: 0 auto 14px;
+        padding: 5px 10px;
+        border: 0;
+        border-radius: 6px;
+        color: var(--muted);
+        background: #e7eee2;
+        font-size: 10px;
+      }
+      .history-loader svg { width: 13px; height: 13px; }
+      .history-loader .lucide-loader-circle { animation: history-spin 1s linear infinite; }
+      .history-loader-button { cursor: pointer; }
+      .history-loader-button:hover { color: var(--accent-dark); background: var(--accent-soft); }
+      .history-complete { color: var(--faint); background: transparent; }
+      @keyframes history-spin { to { transform: rotate(360deg); } }
+      .composer { padding: 13px 20px 12px; max-height: 45vh; overflow: auto; }
+      .composer-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 8px;
+        font-size: 12px;
+        font-weight: 700;
+      }
+      .composer-context { color: var(--accent-dark); font-size: 10px; font-weight: 550; }
+      .composer-input { height: 60px; }
+      .composer-input .el-textarea__inner { min-height: 60px !important; padding: 10px 12px; background: #fffef8; }
+      .composer-tip { margin-top: 7px; }
+      .composer-tip .el-button span { gap: 6px; }
+
+      .ai-panel { grid-template-rows: 92px minmax(0, 1fr); background: #fffef8; }
+      .ai-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        padding: 14px 18px;
+        background: var(--surface);
+      }
+      .ai-eyebrow { color: var(--blue); font-size: 9px; font-weight: 800; }
+      .ai-title { margin-top: 2px; font-size: 17px; }
+      .ai-target { margin-top: 3px; }
+      .panel-close {
+        display: grid;
+        width: 32px;
+        height: 32px;
+        flex: 0 0 auto;
+        place-items: center;
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        color: var(--muted);
+        background: var(--surface);
+        cursor: pointer;
+      }
+      .panel-close:hover { color: var(--ink); background: #f7f8f0; }
+      .panel-close svg { width: 16px; height: 16px; }
+      .ai-content { padding: 15px 17px 26px; }
+      .function-grid {
+        gap: 3px;
+        padding: 3px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #edf5e9;
+      }
+      .function-card {
+        min-height: 34px;
+        padding: 6px 3px;
+        border: 0;
+        border-radius: 6px;
+        background: transparent;
+      }
+      .function-card:hover { border: 0; background: rgb(255 254 248 / 72%); transform: none; }
+      .function-card.active { border: 0; background: var(--surface); box-shadow: 0 1px 4px rgb(26 47 39 / 10%); }
+      .function-name { font-size: 11px; }
+      .context-note {
+        margin-bottom: 4px;
+        padding: 9px 10px;
+        border: 0;
+        border-left: 3px solid var(--accent);
+        border-radius: 0 6px 6px 0;
+        background: #e7f4e9;
+      }
+      .context-note::before { display: none; }
+      .section { margin-top: 15px; }
+      .ai-content > .section { padding-top: 15px; border-top: 1px solid var(--line); }
+      .section-title { font-size: 12px; }
+      .persona-ready {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        margin-top: 9px;
+        color: var(--accent-dark);
+        font-size: 11px;
+      }
+      .persona-ready svg { width: 15px; height: 15px; }
+      .persona-library-link { margin-top: 5px; }
+      .result-box, .reply-card { border-radius: 7px; background: #f1f6ed; }
+
+      .persona-library { background: #f7f8f0; }
+      .persona-library-header {
+        align-items: center;
+        min-height: 96px;
+        padding: 18px 28px;
+        background: var(--surface);
+      }
+      .persona-library-title { font-size: 22px; }
+      .persona-analyze-area { width: min(700px, 66vw); }
+      .persona-library-body { grid-template-columns: 320px minmax(0, 1fr); }
+      .persona-index { padding: 14px 12px; background: #f1f6ed; }
+      .persona-list-item { margin-bottom: 6px; padding: 12px; border-color: transparent; background: transparent; }
+      .persona-list-item:hover { background: var(--surface); }
+      .persona-list-item.active { border-color: #a9d4b9; background: var(--surface); box-shadow: 0 5px 18px rgb(31 61 50 / 7%); }
+      .persona-detail { padding: 32px clamp(28px, 5vw, 72px) 56px; background: var(--surface); }
+      .persona-detail-heading { padding-bottom: 24px; border-bottom: 1px solid var(--line); }
+      .persona-detail-section { max-width: 900px; margin-top: 0; padding: 24px 0; border-bottom: 1px solid var(--line); }
+      .persona-detail-section h3 { margin-bottom: 12px; color: #365e50; }
+      .persona-detail-section li { margin-bottom: 9px; }
+
+      .el-button svg { flex: 0 0 auto; }
+      .el-button.is-circle svg { width: 15px; height: 15px; }
+      .el-input__wrapper, .el-textarea__inner, .el-select__wrapper { border-radius: 7px !important; }
+      .el-button { border-radius: 7px; }
+
+      @media (max-width: 1380px) {
+        .wechat-shell { grid-template-columns: 64px 268px minmax(430px, 1fr) 350px; }
+        .chat-body { padding-inline: 24px; }
+      }
+      @media (max-width: 1100px) {
+        .wechat-shell { grid-template-columns: 60px 250px minmax(0, 1fr); }
+        .ai-panel { width: min(390px, 92vw); }
+        .assistant-toggle { padding-inline: 10px; }
+        .auto-refresh-control span { display: none; }
+      }
+      @media (max-width: 760px) {
+        body { overflow: hidden; }
+        html, body, #app { height: 100%; min-height: 0; }
+        .wechat-shell { display: grid; grid-template-columns: 56px 220px minmax(0, 1fr); min-width: 680px; }
+        .rail { display: flex; }
+        .session-list { height: 100vh; border-bottom: 0; }
+        .chat-pane { height: 100vh; min-height: 0; }
+        .ai-panel { position: fixed; width: min(390px, calc(100vw - 24px)); min-height: 0; }
+        .persona-library { grid-column: 2 / -1; display: grid; height: 100vh; min-height: 0; }
+        .persona-library-header { padding: 14px 16px; }
+        .persona-analyze-area { width: 100%; }
+        .persona-library-body { display: grid; grid-template-columns: 260px minmax(420px, 1fr); }
+        .persona-index { max-height: none; border-right: 1px solid var(--line); border-bottom: 0; }
+        .persona-detail { padding: 24px; }
+      }
+      @media (max-width: 600px) {
+        body { overflow: auto; }
+        html, body, #app { height: auto; min-height: 100%; }
+        .wechat-shell { display: block; min-width: 0; padding-bottom: 56px; }
+        .rail {
+          position: fixed;
+          z-index: 50;
+          right: 0;
+          bottom: 0;
+          left: 0;
+          display: flex;
+          width: 100%;
+          height: 56px;
+          flex-direction: row;
+          padding: 0 12px;
+          border-top: 1px solid rgb(255 255 255 / 8%);
+        }
+        .rail .avatar { display: none; }
+        .rail-nav { display: flex; width: auto; margin: 0; }
+        .rail-icon { width: 46px; height: 40px; }
+        .rail-icon.active { box-shadow: inset 0 -3px var(--accent); }
+        .rail-status { width: 32px; height: 32px; margin: 0 0 0 auto; }
+        .session-list { height: 46vh; min-height: 350px; }
+        .session-top { padding: 14px; }
+        .source-panel .path-input { display: none; }
+        .chat-pane { height: calc(100vh - 56px); min-height: 620px; }
+        .chat-header { height: 72px; padding: 0 12px; }
+        .chat-avatar { width: 34px; height: 34px; }
+        .chat-title { font-size: 15px; }
+        .auto-refresh-control { display: none; }
+        .assistant-toggle { width: 36px; padding: 0; }
+        .assistant-toggle span { gap: 0; font-size: 0; }
+        .assistant-toggle svg { width: 16px; height: 16px; }
+        .chat-body { padding: 18px 12px 24px; }
+        .bubble-wrap { max-width: 78%; }
+        .composer { padding-inline: 12px; }
+        .composer-tip .muted { max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .ai-panel { position: fixed; top: 0; right: 0; bottom: 56px; left: 0; width: 100%; min-height: 0; }
+        .persona-library { display: block; height: auto; min-height: calc(100vh - 56px); }
+        .persona-library-header { display: grid; position: sticky; z-index: 4; top: 0; gap: 12px; }
+        .persona-analyze-area { width: 100%; }
+        .persona-library-body { display: block; }
+        .persona-index { max-height: 280px; border-right: 0; border-bottom: 1px solid var(--line); }
+        .persona-detail { padding: 22px 16px 34px; }
+        .persona-detail-heading { display: grid; }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app" class="wechat-shell">
+      <aside class="rail">
+        <div class="avatar" title="团团 AI">言</div>
+        <nav class="rail-nav" aria-label="主导航">
+          <button class="rail-icon" :class="{ active: appView === 'chat' }" title="会话" aria-label="会话" @click="switchView('chat')">
+            <i data-lucide="message-square-text"></i>
+          </button>
+          <button class="rail-icon" :class="{ active: appView === 'personas' }" title="人格画像" aria-label="人格画像" @click="switchView('personas')">
+            <i data-lucide="brain-circuit"></i>
+          </button>
+          <button class="rail-icon" :class="{ active: retentionOpen }" title="消息留存" aria-label="消息留存" @click="openRetention">
+            <i data-lucide="archive"></i>
+          </button>
+        </nav>
+        <button class="rail-status" :class="{ stale: dataStale }" :title="dataStatusTitle" aria-label="查看采集状态与数据来源" @click="appView = 'chat'; showSourceDetails = !showSourceDetails">
+          <span class="status-dot" :class="{ warning: dataStale }"></span>
+        </button>
+      </aside>
+
+      <el-dialog v-model="retentionOpen" title="消息留存" width="min(1000px, 92vw)" top="5vh" destroy-on-close>
+        <div class="muted">查看已保存在本机的图片、语音、视频和撤回消息。</div>
+        <div class="retention-tools">
+          <el-select v-model="retentionKind" aria-label="留存类型" @change="loadRetention">
+            <el-option v-for="kind in retentionKinds" :key="kind.value" :label="kind.label" :value="kind.value"></el-option>
+          </el-select>
+          <el-select v-model="retentionConversation" filterable clearable placeholder="全部会话" aria-label="留存会话" @change="loadRetention">
+            <el-option v-for="item in retentionConversations" :key="item.name" :label="`${item.name} · ${item.count}`" :value="item.name"></el-option>
+          </el-select>
+          <el-button :loading="loadingRetention" @click="loadRetention">刷新留存</el-button>
+        </div>
+        <el-alert v-if="retentionError" :title="retentionError" type="error" :closable="false"></el-alert>
+        <p class="muted">已显示 {{ retainedItems.length }} / {{ retentionTotal }} 条 · {{ retentionPlayable }} 条可预览</p>
+        <div class="retention-items" v-loading="loadingRetention">
+          <article v-for="item in retainedItems" :key="item.id" class="retained-card">
+            <div class="retained-byline"><strong>{{ item.sender || '身份待确认' }}</strong><span>{{ item.conversation || '会话待确认' }}</span><span>{{ formatCompactTime(item.message_time || item.captured_at) }}</span><el-tag v-if="item.withdrawn" size="small" type="warning">已撤回</el-tag></div>
+            <div class="retained-content">
+              <img v-if="item.kind === 'image' && item.media_url && !item.media_failed" :src="item.media_url" alt="留存图片" loading="lazy" @error="item.media_failed = true">
+              <video v-else-if="item.kind === 'video' && item.media_url && !item.media_failed" :src="item.media_url" controls preload="metadata" @error="item.media_failed = true"></video>
+              <audio v-else-if="item.kind === 'voice' && item.media_url && !item.media_failed" :src="item.media_url" controls preload="metadata" @error="item.media_failed = true"></audio>
+              <p v-if="item.media_failed" class="muted">媒体暂时无法读取。</p>
+              <p v-else-if="item.state === 'encrypted'" class="muted">原始文件已留存，尚不可预览。</p>
+              <div v-if="item.text || item.title">{{ item.text || item.title }}</div>
+              <small v-if="item.filename" class="muted">{{ item.filename }}</small>
+            </div>
+          </article>
+          <div v-if="!retainedItems.length && !loadingRetention && !retentionError" class="empty-state">当前分类和会话暂无留存内容</div>
+        </div>
+      </el-dialog>
+
+      <el-dialog v-model="sendPreviewOpen" title="核对当前微信会话" width="min(900px, 94vw)" top="3vh" destroy-on-close :close-on-click-modal="false" @closed="sendPreview = null">
+        <template v-if="sendPreview">
+          <p>本次发送给：<strong>{{ sendPreview.display_name || sendPreview.conversation }}</strong> · 工作台会话标识 {{ sendPreview.conversation_id }}</p>
+          <p class="source-help">{{ sendPreview.message }} 截图仅用于本机核对，不会上传给 AI。</p>
+          <img :src="sendPreview.image" alt="当前微信窗口，请核对聊天对象" style="display:block;max-width:100%;max-height:50vh;object-fit:contain;margin:auto;border:1px solid var(--line)">
+          <div class="media-evidence-text">本次草稿：{{ sendPreview.text }}</div>
+        </template>
+        <template #footer><el-button @click="sendPreviewOpen = false">取消</el-button><el-button type="primary" :disabled="!sendPreview || draftSending" @click="confirmDraftSend">确认这个会话并发送草稿</el-button></template>
+      </el-dialog>
+
+      <aside v-if="appView === 'chat'" class="session-list">
+        <div class="session-top">
+          <div class="session-brand">
+            <div>
+              <div class="session-brand-name">团团 AI <a href="/daily" style="font-size:12px;color:#237b5e;margin-left:6px">回到待跟进</a></div>
+              <div class="session-brand-meta">聊天蒸馏 · {{ filteredPeople.length }} 个会话</div>
+            </div>
+            <el-button circle :loading="loadingPeople" title="刷新会话" aria-label="刷新会话" @click="loadPeople">
+              <i data-lucide="refresh-cw"></i>
+            </el-button>
+          </div>
+          <div class="search-bar">
+            <el-input v-model="keyword" placeholder="搜索会话" clearable></el-input>
+          </div>
+          <div class="wechat-state-note">{{ wechatStateAvailable ? '未读与置顶来自微信；点击会话会尝试同步已读，角标以微信确认为准' : '微信会话状态暂不可用，未读数与微信置顶不作推算' }}</div>
+          <div class="source-panel" :class="{ stale: dataStale }">
+            <div class="source-summary" :title="dataStatusTitle">
+              <span class="status-dot" :class="{ warning: dataStale }"></span>
+              <span class="source-copy">
+                <strong>{{ dataStatusLabel }}</strong>
+                <small v-if="dataStatusDetail" style="white-space: pre-line; -webkit-line-clamp: unset">{{ dataStatusDetail }}</small>
+              </span>
+            </div>
+            <div class="source-actions">
+              <el-upload
+                action="/api/upload-chat"
+                accept=".csv,.json,.jsonl,.ndjson"
+                :show-file-list="false"
+                :on-success="handleUploadSuccess"
+                :on-error="handleUploadError"
+              >
+                <el-button size="small" title="导入聊天文件">
+                  <i data-lucide="file-up"></i>
+                  导入
+                </el-button>
+              </el-upload>
+              <el-button size="small" type="success" :loading="loadingExport" @click="exportFromWeChat">
+                <i data-lucide="refresh-cw"></i>
+                刷新本机记录
+              </el-button>
+            </div>
+            <details class="source-advanced" :open="showSourceDetails" @toggle="showSourceDetails = $event.target.open">
+              <summary>采集状态与数据来源</summary>
+              <p class="source-help">{{ captureHelp }}</p>
+              <el-input v-model="csvPath" class="path-input" size="small" placeholder="聊天文件路径" clearable></el-input>
+            </details>
+          </div>
+        </div>
+        <div class="session-scroll">
+          <div
+            v-for="person in filteredPeople"
+            :key="conversationIdentityKey(person)"
+            class="session-item"
+            :class="{ active: person === selectedPerson }"
+            @click="userSelectPerson(person)"
+            @contextmenu.prevent.stop="openSessionMenu(person, $event)"
+          >
+            <div class="session-avatar">
+              <img v-if="conversationAvatar(person)" :key="conversationAvatarKey(person)" :src="conversationAvatar(person)" :data-avatar-key="conversationAvatarKey(person)" @error="avatarLoadFailed" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+              <span v-else>{{ shortName(person) }}</span>
+            </div>
+            <div>
+              <div class="session-title-row">
+                <div class="session-title-main">
+                  <button
+                    class="pin-button"
+                    :class="{ active: isPinned(person) }"
+                    :title="isPinned(person) ? '取消本地置顶' : '本地置顶（不修改微信）'"
+                    @click.stop="togglePin(person)"
+                  >
+                    {{ isPinned(person) ? "★" : "☆" }}
+                  </button>
+                  <div class="session-name">{{ person }}</div>
+                </div>
+                <div class="session-trailing">
+                  <span v-if="unreadCount(person)" class="unread-badge" :title="`微信未读 ${unreadCount(person)} 条`">{{ unreadLabel(person) }}</span>
+                  <div class="session-time">{{ sessionTimeLabel(previewOf(person).time) }}</div>
+                </div>
+              </div>
+              <div class="session-preview">{{ previewOf(person).content || "点击加载聊天记录" }}</div>
+              <div v-if="isWechatPinned(person)" class="wechat-pin-label">微信置顶</div>
+            </div>
+          </div>
+          <div v-if="!filteredPeople.length" class="empty-state">{{ loadingPeople ? '正在载入会话…' : keyword ? '没有匹配的会话' : '导入记录后，会话会出现在这里' }}</div>
+        </div>
+      </aside>
+
+      <div
+        v-if="sessionMenu.visible"
+        class="message-context-menu"
+        :style="{ left: `${sessionMenu.x}px`, top: `${sessionMenu.y}px` }"
+        @click.stop
+      >
+        <button type="button" @click="toggleSessionPinFromMenu">
+          <i :data-lucide="isPinned(sessionMenu.person) ? 'pin-off' : 'pin'"></i>
+          {{ isPinned(sessionMenu.person) ? "取消本地置顶" : "本地置顶（不修改微信）" }}
+        </button>
+      </div>
+
+      <main v-if="appView === 'chat'" class="chat-pane" :class="{ expanded: !assistantOpen }">
+        <header class="chat-header">
+          <div class="chat-identity">
+            <div class="chat-avatar">
+              <img v-if="conversationAvatar(selectedPerson)" :key="conversationAvatarKey(selectedPerson)" :src="conversationAvatar(selectedPerson)" :data-avatar-key="conversationAvatarKey(selectedPerson)" @error="avatarLoadFailed" alt="" decoding="async" referrerpolicy="no-referrer">
+              <span v-else>{{ shortName(selectedPerson || "会话") }}</span>
+            </div>
+            <div class="chat-heading">
+              <div class="chat-title">{{ selectedPerson || "请选择联系人" }}</div>
+              <div class="chat-subtitle">
+                {{ selectedPerson ? `已加载 ${messages.length}/${messageTotal || messages.length} 条 · ${conversationTimeRange}` : "选择左侧会话后开始查看" }}
+              </div>
+              <div v-if="selectedPerson" class="identity-hint">
+                <strong>{{ selectedConversationIsGroup ? '群聊' : '独立会话' }}</strong>
+                <span v-if="selectedConversationInfo?.id" :title="selectedConversationInfo.id"> · 身份标识 {{ selectedConversationInfo.id }}</span>
+                <span v-else> · 来源未提供稳定身份标识</span>
+              </div>
+              <div v-if="readSyncStatus" class="read-sync-status" role="status" :title="readSyncStatus">{{ readSyncStatus }}</div>
+            </div>
+          </div>
+          <div class="header-quick-actions">
+            <div class="auto-refresh-control" title="自动检查数据更新">
+              <span>自动刷新</span>
+              <el-switch v-model="autoRefresh" aria-label="自动检查数据更新"></el-switch>
+            </div>
+            <el-button circle title="刷新当前会话" aria-label="刷新当前会话" :loading="loadingPeople" @click="loadPeople">
+              <i data-lucide="refresh-cw"></i>
+            </el-button>
+            <el-button class="assistant-toggle" :type="assistantOpen ? 'primary' : 'default'" @click="assistantOpen = !assistantOpen">
+              <i data-lucide="sparkles"></i>
+              AI 助手
+            </el-button>
+          </div>
+        </header>
+
+        <section class="chat-body" ref="chatBody" v-loading="loadingMessages" @scroll.passive="handleChatScroll">
+          <div v-if="loadingOlderMessages" class="history-loader">
+            <i data-lucide="loader-circle"></i>
+            正在加载更早消息
+          </div>
+          <button v-else-if="hasOlderMessages" type="button" class="history-loader history-loader-button" @click="loadOlderMessages">
+            <i data-lucide="arrow-up"></i>
+            向上滚动加载更早消息
+          </button>
+          <div v-else-if="messages.length" class="history-loader history-complete">已经到达最早消息</div>
+          <div v-if="selectionMode" class="selection-toolbar">
+            <span class="selection-count">已选 {{ selectedMessageKeys.length }} 条</span>
+            <el-button size="small" type="primary" :disabled="!selectedMessageKeys.length" @click="useSelectedMessages('translate')">含义分析</el-button>
+            <el-button size="small" type="success" :disabled="!selectedMessageKeys.length" @click="useSelectedMessages('chat')">回复建议</el-button>
+            <el-button size="small" text @click="exitSelectionMode">完成</el-button>
+          </div>
+          <div v-if="!messages.length && !loadingMessages" class="empty-state">
+            <i class="welcome-icon" data-lucide="messages-square"></i>
+            <p>{{ selectedPerson ? '这个会话还没有可显示的消息' : '把聊天整理成清晰的上下文' }}</p>
+            <p class="muted">{{ selectedPerson ? '可以同步历史记录，或等待采集到新的消息。' : '从左侧导入聊天记录，选择会话后查看消息、人物和回复建议。' }}</p>
+            <p class="muted">工作台独立运行，采集状态可在左侧查看。</p>
+          </div>
+          <template
+            v-for="(message, index) in messages"
+            :key="message.page_key || (message.time + message.sender + message.content + index)"
+          >
+            <div v-if="isNewDay(index)" class="message-date">{{ messageDayLabel(message.time) }}</div>
+            <div class="bubble-row" :class="{ mine: message.is_mine, selected: isMessageSelected(message, index), 'selection-mode': selectionMode }">
+              <button
+                v-if="selectionMode"
+                type="button"
+                class="message-select-button"
+                :class="{ active: isMessageSelected(message, index) }"
+                :aria-label="isMessageSelected(message, index) ? '取消选择消息' : '选择消息'"
+                :title="isMessageSelected(message, index) ? '取消选择' : '选择消息'"
+                @click="toggleMessageSelection(message, index)"
+              >
+                ✓
+              </button>
+              <div class="bubble-avatar">
+                <img v-if="messageAvatar(message)" :key="messageAvatarKey(message)" :src="messageAvatar(message)" :data-avatar-key="messageAvatarKey(message)" @error="avatarLoadFailed" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+                <span v-else>{{ shortName(message.sender) }}</span>
+              </div>
+              <div class="bubble-wrap">
+                <div class="bubble-time">
+                  <span :title="message.sender_id ? `发送人身份标识：${message.sender_id}` : '来源未提供发送人身份标识'">{{ message.is_mine ? `${message.sender}（我）` : message.sender }}</span>
+                  <span>·</span>
+                  <span>{{ formatMessageTime(message.time) }}</span>
+                  <span v-if="message.is_partial" class="partial-message-label">· 实时摘要</span>
+                  <span v-else-if="!isTextType(message.type)">· {{ message.type }}</span>
+                </div>
+                <div
+                  class="bubble"
+                  :class="{ partial: message.is_partial, 'media-bubble': isMediaType(message.type) }"
+                  :title="messageBubbleTitle(message)"
+                  @click="handleBubbleClick(message, index, $event)"
+                  @contextmenu.prevent.stop="openMessageMenu(message, index, $event)"
+                >
+                  <img v-if="isImageType(message.type) && message.media_url && !message.media_failed" :src="message.media_url" loading="lazy" alt="聊天图片" @error="markMediaFailed(message)">
+                  <video v-else-if="isVideoType(message.type) && message.media_url && !message.media_failed" :src="message.media_url" controls preload="metadata" @click.stop="selectionMode && toggleMessageSelection(message, index)" @error="markMediaFailed(message)"></video>
+                  <template v-else-if="isVoiceType(message.type) && message.media_url && !message.media_failed">
+                    <audio :src="message.media_url" preload="metadata" @ended="voicePlaybackEnded(message, index)" @error="markMediaFailed(message)"></audio>
+                    <div class="voice-player">
+                      <i :data-lucide="isVoicePlaying(message, index) ? 'pause' : 'play'"></i>
+                      <span class="voice-player-copy">
+                        <strong>{{ isVoicePlaying(message, index) ? "正在播放" : "点击播放语音" }}</strong>
+                        <small>{{ voiceDurationLabel(message) }}</small>
+                      </span>
+                    </div>
+                  </template>
+                  <div v-else-if="isMediaType(message.type)" class="media-placeholder">
+                    <i :data-lucide="mediaIcon(message.type)"></i>
+                    <span>{{ mediaPlaceholder(message) }}</span>
+                  </div>
+                  <div v-else>{{ displayMessageContent(message) }}</div>
+                  <div v-if="isVoiceType(message.type)" class="voice-transcript" :class="{ empty: !message.transcript }">
+                    {{ message.transcript ? `转文字：${message.transcript}` : "暂无语音转文字" }}
+                  </div>
+                  <div v-if="isMediaType(message.type) && mediaCaption(message)" class="media-caption">{{ mediaCaption(message) }}</div>
+                </div>
+                <div class="message-tools">
+                  <el-button v-if="isMediaType(message.type)" text size="small" :title="mediaCapabilitySummary" :disabled="!message.message_id || ['queued', 'running'].includes(mediaState(message)?.status)" @click.stop="analyzeMediaMessage(message)">{{ ['queued', 'running'].includes(mediaState(message)?.status) ? '内容处理中…' : '本机识别内容' }}</el-button>
+                  <el-popconfirm v-if="isImageType(message.type) || isVideoType(message.type)" title="将所选图片或视频采样帧上传给已配置的 AI 模型理解画面；其他聊天不会上传。" confirm-button-text="理解所选画面" cancel-button-text="取消" @confirm="analyzeMediaMessage(message, true)"><template #reference><el-button text size="small" :title="mediaCapabilities?.visual_description_configured ? '明确确认后才会使用已配置的视觉模型' : '尚未配置可用的视觉模型'" :disabled="!message.message_id || !mediaCapabilities?.visual_description_configured || ['queued', 'running'].includes(mediaState(message)?.status)">AI 理解画面</el-button></template></el-popconfirm>
+                  <el-button v-if="!isMediaType(message.type)" text size="small" @click.stop="inspectTextMessage(message)">分析文字</el-button>
+                </div>
+                <div v-if="mediaState(message)" class="media-evidence">
+                  <strong>{{ mediaStateLabel(mediaState(message)) }}</strong>
+                  <template v-if="mediaState(message).result">
+                    <div class="media-evidence-text">{{ mediaState(message).result.text || '尚未提取出可用内容' }}</div>
+                    <div class="muted">{{ mediaMethodLabel(mediaState(message).result.method) }} · {{ mediaState(message).result.confidence == null ? '未提供可靠置信度' : `置信度 ${mediaState(message).result.confidence}` }}</div>
+                    <div v-for="warning in mediaState(message).result.warnings || []" :key="warning" class="media-evidence-warning">{{ warning }}</div>
+                    <details v-if="mediaState(message).result.frames?.length"><summary>查看视频取样记录</summary><div v-for="(frame, frameIndex) in mediaState(message).result.frames" :key="frameIndex" class="media-evidence-text">{{ frame.time_seconds ?? frame.timestamp_seconds ?? frame.at_seconds ?? frameIndex }} 秒：{{ frame.text || frame.ocr_text || '该画面未提取到文字' }}</div></details>
+                  </template>
+                  <div v-else-if="mediaState(message).error" class="media-evidence-warning">{{ mediaState(message).error }}</div>
+                </div>
+              </div>
+            </div>
+          </template>
+        </section>
+
+        <div
+          v-if="messageMenu.visible"
+          class="message-context-menu"
+          :style="{ left: `${messageMenu.x}px`, top: `${messageMenu.y}px` }"
+          @click.stop
+        >
+          <button type="button" @click="copyContextMessage">
+            <i data-lucide="copy"></i>
+            复制消息
+          </button>
+          <button type="button" @click="enterSelectionFromMenu">
+            <i data-lucide="list-checks"></i>
+            多选
+          </button>
+        </div>
+
+        <footer class="composer">
+          <div class="composer-heading">
+            <span>回复草稿</span>
+            <span v-if="selectedMessageKeys.length" class="composer-context">已引用 {{ selectedMessageKeys.length }} 条消息</span>
+          </div>
+          <el-input
+            v-model="draftMessage"
+            type="textarea"
+            resize="none"
+            class="composer-input"
+            placeholder="输入回复草稿"
+          ></el-input>
+          <div class="composer-tip">
+            <span class="muted">{{ selectedPerson ? `按你与 ${selectedPerson} 的沟通风格优化` : "选择会话后使用" }}</span>
+            <el-button size="small" type="primary" :disabled="!selectedPerson || !draftMessage" @click="useDraftForChat">
+              <i data-lucide="wand-sparkles"></i>
+              AI 润色
+            </el-button>
+          </div>
+          <div class="composer-actions">
+            <el-button size="small" :disabled="!draftMessage" @click="copyDraft">复制草稿</el-button>
+            <el-button v-if="desktopBridgeReady" size="small" :disabled="draftSending || !selectedConversationInfo?.id" :loading="calibratingInput" @click="calibrateWechatInput">校准输入框</el-button>
+            <el-button v-if="desktopBridgeReady" size="small" :disabled="!canFillWechatDraft || draftSending" @click="performDraftAction('draft')">仅填入微信草稿</el-button>
+            <el-button v-if="desktopBridgeReady" size="small" type="primary" :loading="draftSending || sendPreviewLoading" :disabled="!canSendWechatDraft" @click="prepareDraftSend">核对会话并发送</el-button>
+            <el-button v-if="desktopBridgeReady" size="small" text @click="loadSendCapabilities">检查连接</el-button>
+            <el-popconfirm v-if="submittedDrafts[currentDraftKey] && !draftSending" title="这段文字可能已经发送。确认要解除重复发送保护吗？" confirm-button-text="已核对，允许重发" cancel-button-text="保留保护" @confirm="allowDraftResend"><template #reference><el-button size="small" text>核对后允许重发</el-button></template></el-popconfirm>
+          </div>
+          <div class="composer-status" role="status">{{ draftActionStatus || desktopSendCapabilities?.message || '草稿可复制到微信；在桌面软件中可以检查直接发送能力。' }}</div>
+        </footer>
+      </main>
+
+      <aside v-if="appView === 'chat'" v-show="assistantOpen" class="ai-panel">
+        <header class="ai-header">
+          <div>
+            <div class="ai-eyebrow">沟通助手</div>
+            <div class="ai-title">会话洞察</div>
+            <div class="ai-target">{{ analysisTargetLabel }}</div>
+          </div>
+          <button class="panel-close" type="button" title="收起 AI 助手" aria-label="收起 AI 助手" @click="assistantOpen = false">
+            <i data-lucide="panel-right-close"></i>
+          </button>
+        </header>
+        <section class="ai-content">
+          <div class="function-grid">
+            <button type="button" class="function-card" :class="{ active: activeTool === 'alerts' }" @click="openLiveAlerts">
+              <div class="function-name">预警{{ liveAlertNewCount ? ` ${liveAlertNewCount}` : "" }}</div>
+            </button>
+            <button type="button" class="function-card" :class="{ active: activeTool === 'profile' }" @click="activeTool = 'profile'">
+              <div class="function-name">人格画像</div>
+            </button>
+            <button type="button" class="function-card" :class="{ active: activeTool === 'dictionary' }" @click="activeTool = 'dictionary'">
+              <div class="function-name">表达词典</div>
+            </button>
+            <button type="button" class="function-card" :class="{ active: activeTool === 'translate' }" @click="activeTool = 'translate'">
+              <div class="function-name">含义分析</div>
+            </button>
+            <button type="button" class="function-card" :class="{ active: activeTool === 'chat' }" @click="activeTool = 'chat'">
+              <div class="function-name">回复建议</div>
+            </button>
+          </div>
+
+          <div v-if="activeTool !== 'alerts'" class="context-note">{{ myPersonaExists ? '上下文：当前来源可用的画像与当前会话' : '当前来源尚无可用的我的画像，将使用历史表达样本与当前会话生成建议。' }} 已提取的媒体内容会作为带来源的补充证据。</div>
+          <el-alert
+            v-if="aiError"
+            class="section"
+            :title="aiError"
+            type="error"
+            show-icon
+            :closable="true"
+            @close="aiError = ''"
+          ></el-alert>
+
+          <div v-if="activeTool !== 'alerts'" class="section">
+            <div class="section-title">AI 引擎</div>
+            <div class="engine-row">
+              <el-select v-model="provider" size="small">
+                <el-option
+                  v-for="option in providerOptions"
+                  :key="option.value"
+                  :label="option.label"
+                  :value="option.value"
+                  :disabled="option.enabled === false"
+                ></el-option>
+              </el-select>
+            </div>
+            <el-switch
+              v-if="provider === 'deepseek'"
+              v-model="deep"
+              active-text="深度模型"
+              inactive-text="快速模型"
+            ></el-switch>
+            <div v-if="provider !== 'deepseek'" class="muted">{{ providerLabel }}</div>
+          </div>
+
+          <div v-if="activeTool === 'alerts'" class="section">
+            <div class="alert-toolbar">
+              <div>
+                <div class="section-title">实时消息分诊</div>
+                <div class="muted">{{ liveAlertEngineLabel }}</div>
+              </div>
+              <el-button
+                circle
+                title="分析当前会话"
+                aria-label="分析当前会话"
+                :disabled="!selectedPerson"
+                :loading="loadingLiveAlertAnalysis"
+                @click="analyzeCurrentConversation"
+              >
+                <i data-lucide="scan-search"></i>
+              </el-button>
+            </div>
+            <div class="alert-toolbar" style="margin-top: 10px">
+              <span class="muted">查看全部会话</span>
+              <el-switch v-model="alertsAllConversations" @change="loadLiveAlerts"></el-switch>
+            </div>
+            <div class="alert-list" v-loading="loadingLiveAlerts">
+              <article
+                v-for="alert in liveAlerts"
+                :key="alert.id"
+                class="alert-card"
+                :class="[alert.urgency, alert.impact, alert.status]"
+              >
+                <div class="alert-card-head">
+                  <div class="alert-summary">{{ alert.summary }}</div>
+                </div>
+                <div class="alert-meta">
+                  {{ alert.conversation }} · {{ formatCompactTime(alert.latest_message_at || alert.updated_at) }}
+                </div>
+                <div class="alert-meta">{{ alert.relation_reason }}</div>
+                <div class="alert-tags">
+                  <span class="alert-tag" :class="alert.impact">{{ alertImpactLabel(alert.impact) }}</span>
+                  <span class="alert-tag" :class="{ urgent: ['critical', 'high', 'medium'].includes(alert.urgency) }">{{ alertUrgencyLabel(alert.urgency) }}</span>
+                  <span v-if="alert.action_required" class="alert-tag urgent">需要行动</span>
+                  <span v-if="alert.reply_needed" class="alert-tag">需要回复</span>
+                  <span class="alert-tag">置信度 {{ Math.round((alert.confidence || 0) * 100) }}%</span>
+                </div>
+                <div v-if="alert.actions && alert.actions.length" class="alert-actions">
+                  <div v-for="(action, index) in alert.actions" :key="`${alert.id}-${index}`" class="alert-action">
+                    {{ index + 1 }}. {{ action.description }}<span v-if="action.deadline"> · {{ action.deadline }}</span>
+                  </div>
+                </div>
+                <div class="alert-meta">建议处理：{{ alert.suggested_response_window || "方便时" }}</div>
+                <div class="alert-card-footer">
+                  <el-button v-if="alert.status === 'new'" text size="small" @click="updateLiveAlert(alert, 'read')">标为已读</el-button>
+                  <el-button text size="small" @click="updateLiveAlert(alert, 'dismissed')">忽略</el-button>
+                </div>
+              </article>
+              <div v-if="!loadingLiveAlerts && !liveAlerts.length" class="alert-empty">
+                当前没有需要你处理的预警
+              </div>
+            </div>
+          </div>
+
+          <div v-if="activeTool !== 'alerts'" class="section">
+            <div class="section-title">分析对象与范围</div>
+            <el-select v-model="analysisScope" size="small" style="width: 100%; margin-bottom: 8px">
+              <el-option label="当前会话的发言" value="conversation"></el-option>
+              <el-option label="同一发送人的跨会话发言" value="global_sender"></el-option>
+              <el-option label="群聊成员：只分析当前群聊里的某个成员" value="group_member"></el-option>
+            </el-select>
+            <el-select
+              v-if="analysisScope === 'group_member'"
+              v-model="groupMember"
+              size="small"
+              filterable
+              placeholder="选择群聊成员"
+              style="width: 100%"
+            >
+              <el-option
+                v-for="member in groupMembers"
+                :key="member"
+                :label="member"
+                :value="member"
+              ></el-option>
+            </el-select>
+            <div class="muted" style="margin-top: 6px">{{ analysisScopeLabel }}</div>
+          </div>
+
+          <div v-if="activeTool === 'profile'" class="section">
+            <div class="section-title">我的人格画像</div>
+            <el-button type="primary" :loading="loadingMyPersona" @click="runMyPersona">
+              {{ myPersonaExists ? "重新生成我的画像" : "生成并保存我的画像" }}
+            </el-button>
+            <div v-if="myPersonaExists" class="persona-ready">
+              <i data-lucide="circle-check"></i>
+              已加载当前来源的画像
+            </div>
+            <p v-if="myPersonaNotice" class="media-evidence-warning">{{ myPersonaNotice }}</p>
+          </div>
+
+          <div v-if="activeTool === 'profile'" class="section">
+            <div class="section-title">对方人格画像</div>
+            <el-button type="primary" :disabled="!selectedPerson" :loading="loadingAnalyze" @click="runAnalyze">
+              分析当前用户
+            </el-button>
+            <div v-if="profileResult" class="section result-box">{{ profileResult }}</div>
+            <el-button class="persona-library-link" text @click="switchView('personas')">前往人格画像库</el-button>
+          </div>
+
+          <div v-if="activeTool === 'dictionary'" class="section">
+            <div class="section-title">表达词典</div>
+            <el-button type="success" :disabled="!selectedPerson" :loading="loadingDictionary" @click="runDictionary">
+              生成当前用户词典
+            </el-button>
+            <div v-if="dictionaryResult" class="section result-box">{{ dictionaryResult }}</div>
+          </div>
+
+          <div v-if="activeTool === 'translate'" class="section">
+            <div class="section-title">语言含义分析</div>
+            <el-input
+              v-model="translateText"
+              type="textarea"
+              :rows="5"
+              resize="none"
+              placeholder="多选中间的聊天消息，或手动输入要分析的内容"
+            ></el-input>
+            <el-button
+              class="section"
+              type="primary"
+              :disabled="!selectedPerson || (!translateText && !selectedMessageKeys.length)"
+              :loading="loadingTranslate"
+              @click="runTranslate"
+            >
+              结合聊天上下文分析
+            </el-button>
+            <div v-if="translateObject" class="section reply-card">
+              <p><strong>原话：</strong>{{ translateObject.original }}</p>
+              <p><strong>字面意思：</strong>{{ translateObject.literal_meaning }}</p>
+              <p><strong>潜台词：</strong>{{ translateObject.likely_meaning }}</p>
+              <p><strong>情绪语气：</strong>{{ translateObject.emotion_and_tone }}</p>
+              <p><strong>置信度：</strong>{{ translateObject.confidence }}</p>
+              <p><strong>建议回复：</strong>{{ formatList(translateObject.suggested_replies) }}</p>
+              <p class="muted">{{ translateObject.notes }}</p>
+              <p v-if="mediaEvidenceNotice(translateObject.media_evidence)" class="media-evidence-warning">{{ mediaEvidenceNotice(translateObject.media_evidence) }}</p>
+              <details v-if="translateObject.media_evidence?.length"><summary>查看使用的媒体证据与限制</summary><div v-for="(item, evidenceIndex) in translateObject.media_evidence" :key="item.message_id || evidenceIndex" class="media-evidence"><strong>{{ mediaMethodLabel(item.method) }} · {{ mediaEvidenceStatusLabel(item.status) }}</strong><div class="media-evidence-text">{{ item.text || '没有可用提取内容' }}</div><div v-for="warning in item.warnings || []" :key="warning" class="media-evidence-warning">{{ warning }}</div></div></details>
+            </div>
+          </div>
+
+          <div v-if="activeTool === 'chat'" class="section">
+            <div class="section-title">按我的风格生成回复建议</div>
+            <el-input
+              v-model="chatMessage"
+              type="textarea"
+              :rows="5"
+              resize="none"
+              placeholder="多选聊天上下文，或输入对方刚发来的消息"
+            ></el-input>
+            <el-button
+              class="section"
+              type="primary"
+              :disabled="!selectedPerson || (!chatMessage && !selectedMessageKeys.length)"
+              :loading="loadingChat"
+              @click="runChat"
+            >
+              生成我的回复建议
+            </el-button>
+            <div v-if="chatResult" class="section reply-card">
+              <p><strong>建议回复：</strong>{{ chatResult.suggested_reply || chatResult.simulated_reply }}</p>
+              <p v-if="chatResult.alternative_replies"><strong>其他版本：</strong>{{ formatList(chatResult.alternative_replies) }}</p>
+              <p v-if="chatResult.style_notes"><strong>风格依据：</strong>{{ chatResult.style_notes }}</p>
+              <p v-if="chatResult.confidence"><strong>置信度：</strong>{{ chatResult.confidence }}</p>
+              <p v-if="chatResult.relationship_notes || chatResult.real_chat_suggestion"><strong>关系与沟通建议：</strong>{{ chatResult.relationship_notes || chatResult.real_chat_suggestion }}</p>
+              <p class="muted">{{ chatResult.safety_note }}</p>
+              <el-button v-if="chatResult.suggested_reply || chatResult.simulated_reply" size="small" @click="draftMessage = chatResult.suggested_reply || chatResult.simulated_reply">采用为草稿</el-button>
+              <p v-if="mediaEvidenceNotice(chatResult.media_evidence)" class="media-evidence-warning">{{ mediaEvidenceNotice(chatResult.media_evidence) }}</p>
+              <details v-if="chatResult.media_evidence?.length"><summary>查看使用的媒体证据与限制</summary><div v-for="(item, evidenceIndex) in chatResult.media_evidence" :key="item.message_id || evidenceIndex" class="media-evidence"><strong>{{ mediaMethodLabel(item.method) }} · {{ mediaEvidenceStatusLabel(item.status) }}</strong><div class="media-evidence-text">{{ item.text || '没有可用提取内容' }}</div><div v-for="warning in item.warnings || []" :key="warning" class="media-evidence-warning">{{ warning }}</div></div></details>
+            </div>
+          </div>
+        </section>
+      </aside>
+
+      <section v-if="appView === 'personas'" class="persona-library" v-loading="loadingPersonas">
+        <header class="persona-library-header">
+          <div>
+            <div class="persona-library-title">人格画像</div>
+            <div class="persona-library-subtitle">{{ personas.length }} 份已保存画像</div>
+          </div>
+          <div class="persona-analyze-area">
+            <div class="persona-analyze-controls">
+              <el-select
+                v-model="personaAnalyzePerson"
+                filterable
+                clearable
+                placeholder="搜索或选择联系人"
+                @change="loadPersonaAnalyzeMembers"
+              >
+                <el-option v-for="person in people" :key="person" :label="person" :value="person"></el-option>
+              </el-select>
+              <el-select
+                v-model="personaAnalyzeMember"
+                :disabled="personaAnalyzeMembers.length <= 1"
+                clearable
+                filterable
+                :loading="loadingPersonaMembers"
+                :placeholder="personaAnalyzeMembers.length > 1 ? '选择群聊成员' : '私聊联系人'"
+              >
+                <el-option v-for="member in personaAnalyzeMembers" :key="member" :label="member" :value="member"></el-option>
+              </el-select>
+              <el-button
+                type="primary"
+                :disabled="!personaAnalyzePerson || (personaAnalyzeMembers.length > 1 && !personaAnalyzeMember)"
+                :loading="personaJob && ['queued', 'running'].includes(personaJob.status)"
+                @click="startPersonaAnalysis"
+              >
+                分析用户
+              </el-button>
+            </div>
+            <div v-if="personaJob" class="persona-job-progress">
+              <div class="persona-job-status">
+                <span>{{ personaJobTarget(personaJob) }} · {{ personaJob.stage }}</span>
+                <span>{{ personaJob.progress || 0 }}%</span>
+              </div>
+              <el-progress
+                :percentage="personaJob.progress || 0"
+                :status="personaJob.status === 'completed' ? 'success' : personaJob.status === 'failed' ? 'exception' : ''"
+                :show-text="false"
+              ></el-progress>
+            </div>
+          </div>
+        </header>
+        <div class="persona-library-body">
+          <aside class="persona-index">
+            <button
+              v-for="item in personas"
+              :key="item.id"
+              type="button"
+              class="persona-list-item"
+              :class="{ active: item.id === selectedPersonaId }"
+              @click="selectedPersonaId = item.id"
+            >
+              <div class="persona-list-name">{{ item.display_name }}</div>
+              <div class="persona-list-meta">
+                {{ item.sample_size || "未知" }} 条样本 · 更新于 {{ formatCompactTime(item.updated_at) }}
+              </div>
+              <div class="persona-list-overview">{{ item.overview || "暂无画像概述" }}</div>
+            </button>
+            <div v-if="!personas.length && !loadingPersonas" class="empty-state">
+              <p>还没有人格画像</p>
+            </div>
+          </aside>
+          <main v-if="selectedPersona" class="persona-detail">
+            <div class="persona-detail-heading">
+              <div>
+                <h2>{{ selectedPersona.display_name }}</h2>
+                <div class="persona-detail-meta">
+                  <span>画像样本 {{ selectedPersona.sample_size || "未知" }} 条</span>
+                  <span v-if="selectedPersona.source_message_count">历史发言 {{ selectedPersona.source_message_count }} 条</span>
+                  <span v-if="selectedPersona.persona.analysis_mode === 'full_stratified_hierarchical'">全量四维分层</span>
+                  <span>最后更新 {{ formatCompactTime(selectedPersona.updated_at) }}</span>
+                </div>
+              </div>
+              <el-button
+                type="primary"
+                :loading="updatingPersonaId === selectedPersona.id"
+                @click="updatePersona(selectedPersona)"
+              >
+                根据最新及历史消息更新
+              </el-button>
+            </div>
+            <section class="persona-detail-section">
+              <h3>总体画像</h3>
+              <p>{{ selectedPersona.persona.overview || "暂无总结" }}</p>
+            </section>
+            <section v-if="selectedPersona.persona.coverage" class="persona-detail-section">
+              <h3>全量覆盖</h3>
+              <ul>
+                <li>时间：{{ selectedPersona.persona.coverage.first_message_time || "未知" }} 至 {{ selectedPersona.persona.coverage.last_message_time || "未知" }}</li>
+                <li>时间段：{{ formatDimensionCounts(selectedPersona.persona.coverage.time_periods) }}</li>
+                <li>会话类型：{{ formatDimensionCounts(selectedPersona.persona.coverage.chat_types) }}</li>
+                <li>场景：{{ formatDimensionCounts(selectedPersona.persona.coverage.scenes) }}</li>
+                <li>联系人：{{ Object.keys(selectedPersona.persona.coverage.contacts || {}).length }} 个</li>
+              </ul>
+            </section>
+            <section v-if="selectedPersona.persona.stratified_patterns" class="persona-detail-section">
+              <h3>四维分层画像</h3>
+              <ul>
+                <li v-for="item in selectedPersona.persona.stratified_patterns.time_periods || []" :key="`time-${item}`">时间：{{ item }}</li>
+                <li v-for="item in selectedPersona.persona.stratified_patterns.contacts || []" :key="`contact-${item}`">联系人：{{ item }}</li>
+                <li v-for="item in selectedPersona.persona.stratified_patterns.private_vs_group || []" :key="`chat-${item}`">私聊/群聊：{{ item }}</li>
+                <li v-for="item in selectedPersona.persona.stratified_patterns.work_vs_life || []" :key="`scene-${item}`">工作/生活：{{ item }}</li>
+              </ul>
+            </section>
+            <section v-if="selectedPersona.persona.big_five_estimates" class="persona-detail-section">
+              <h3>Big Five 文本观察值</h3>
+              <ul>
+                <li v-for="(estimate, name) in selectedPersona.persona.big_five_estimates" :key="name">
+                  {{ bigFiveLabel(name) }}：{{ formatTraitEstimate(estimate) }}
+                </li>
+              </ul>
+            </section>
+            <section v-if="selectedPersona.persona.communication_style" class="persona-detail-section">
+              <h3>沟通风格</h3>
+              <ul><li v-for="item in selectedPersona.persona.communication_style" :key="item">{{ item }}</li></ul>
+            </section>
+            <section v-if="selectedPersona.persona.traits" class="persona-detail-section">
+              <h3>行为与性格倾向</h3>
+              <ul><li v-for="item in selectedPersona.persona.traits" :key="item">{{ item }}</li></ul>
+            </section>
+            <section v-if="selectedPersona.persona.signature_phrases" class="persona-detail-section">
+              <h3>典型表达</h3>
+              <p>{{ formatList(selectedPersona.persona.signature_phrases) }}</p>
+            </section>
+            <section v-if="selectedPersona.persona.evidence_and_uncertainty" class="persona-detail-section">
+              <h3>证据与不确定性</h3>
+              <ul><li v-for="item in selectedPersona.persona.evidence_and_uncertainty" :key="item">{{ item }}</li></ul>
+            </section>
+            <section v-if="selectedPersona.persona.evaluation" class="persona-detail-section">
+              <h3>画像质量评估</h3>
+              <ul><li v-for="(value, name) in selectedPersona.persona.evaluation" :key="name">{{ name }}：{{ value }}</li></ul>
+            </section>
+          </main>
+          <main v-else class="persona-detail empty-state">
+            <p>请选择一份画像</p>
+          </main>
+        </div>
+      </section>
+    </div>
+
+    <script src="/static/vendor/lucide.js"></script>
+    <script src="/static/vendor/vue.global.prod.js"></script>
+    <script src="/static/vendor/element-plus.min.js"></script>
+    <script>
+      const { createApp } = Vue;
+
+      function providerDisplayName(value, config) {
+        const labels = {
+          deepseek: "DeepSeek API",
+          cursor: "Cursor Agent",
+          codex: "Codex CLI",
+          ollama: "本地 Ollama / Qwen",
+        };
+        return labels[value] || `${value}${config && config.model ? ` · ${config.model}` : ""}`;
+      }
+
+      createApp({
+        data() {
+          return {
+            appView: "chat",
+            assistantOpen: true,
+            csvPath: "",
+            keyword: "",
+            localSenderName: "我",
+            people: [],
+            pinnedPeople: [],
+            legacyPinSource: "",
+            wechatState: null,
+            avatarFailures: {},
+            selectedPerson: "",
+            messages: [],
+            previews: {},
+            activeTool: "alerts",
+            provider: "codex",
+            capabilities: null,
+            deep: false,
+            analysisScope: "conversation",
+            groupMember: "",
+            groupMembers: [],
+            draftMessage: "",
+            draftsByConversation: {},
+            desktopBridgeReady: false,
+            desktopSendCapabilities: null,
+            readSyncResults: {},
+            readSyncInFlight: false,
+            draftSending: false,
+            calibratingInput: false,
+            draftActionStatus: '',
+            submittedDrafts: {},
+            sendPreview: null,
+            sendPreviewOpen: false,
+            sendPreviewLoading: false,
+            eventStream: null,
+            mediaCapabilities: null,
+            mediaJobs: {},
+            translateText: "",
+            chatMessage: "",
+            selectedMessageKeys: [],
+            selectionMode: false,
+            playingVoiceKey: "",
+            activeVoiceElement: null,
+            messageMenu: { visible: false, x: 0, y: 0, message: null, index: -1 },
+            sessionMenu: { visible: false, x: 0, y: 0, person: "" },
+            myPersonaExists: false,
+            myPersonaNotice: "",
+            myPersonaRequestVersion: 0,
+            myProfileResult: "",
+            profileResult: "",
+            dictionaryResult: "",
+            translateObject: null,
+            chatResult: null,
+            liveAlerts: [],
+            liveAlertNewCount: 0,
+            liveAlertEngine: null,
+            alertsAllConversations: false,
+            personas: [],
+            selectedPersonaId: "",
+            personaAnalyzePerson: "",
+            personaAnalyzeMember: "",
+            personaAnalyzeMembers: [],
+            personaJob: null,
+            aiError: "",
+            autoRefresh: true,
+            csvFingerprint: "",
+            messagesFingerprint: "",
+            sourceStatus: null,
+            captureStatus: null,
+            showSourceDetails: false,
+            conversations: [],
+            retentionOpen: false,
+            retentionKind: 'all',
+            retentionConversation: '',
+            retentionConversations: [],
+            retainedItems: [],
+            retentionTotal: 0,
+            retentionPlayable: 0,
+            retentionError: '',
+            loadingRetention: false,
+            retentionRequestVersion: 0,
+            retentionKinds: [{ value: 'all', label: '全部类型' }, { value: 'withdrawn', label: '撤回消息' }, { value: 'image', label: '图片' }, { value: 'voice', label: '语音' }, { value: 'video', label: '视频' }],
+            connectionError: "",
+            refreshInFlight: false,
+            statusInFlight: false,
+            lastStatusAt: 0,
+            lastAlertPollAt: 0,
+            alertRequestVersion: 0,
+            alertPollInFlight: false,
+            lastAutoSyncAt: 0,
+            loadingPeople: false,
+            loadingMessages: false,
+            loadingMyPersona: false,
+            loadingAnalyze: false,
+            loadingDictionary: false,
+            loadingTranslate: false,
+            loadingChat: false,
+            loadingLiveAlerts: false,
+            loadingLiveAlertAnalysis: false,
+            loadingExport: false,
+            loadingPersonas: false,
+            loadingPersonaMembers: false,
+            updatingPersonaId: "",
+            selectionVersion: 0,
+            analysisVersion: 0,
+            messageRequestVersion: 0,
+            messageTotal: 0,
+            olderMessageCursor: "",
+            hasOlderMessages: false,
+            loadingOlderMessages: false,
+            lastChatScrollTop: 0,
+            historyLoadArmed: false,
+            refreshTimer: null,
+            personaJobTimer: null,
+          };
+        },
+        computed: {
+          mediaCapabilitySummary() {
+            const state = this.mediaCapabilities;
+            if (!state) return '识别将在本机进行，处理失败时会显示原因';
+            return `本机能力：图片文字${state.image_ocr ? '可用' : '不可用'} · 语音转写${state.voice_transcription ? '可用' : '不可用'} · 媒体缺失时不会猜测内容`;
+          },
+          currentDraftKey() {
+            // This fingerprint is only a conservative duplicate-send guard, not
+            // an authentication token. A collision can only block an extra send.
+            let first = 2166136261, second = 2246822519;
+            for (let index = 0; index < this.draftMessage.length; index++) {
+              const value = this.draftMessage.charCodeAt(index);
+              first = Math.imul(first ^ value, 16777619);
+              second = Math.imul(second ^ value, 3266489917);
+            }
+            return JSON.stringify([this.selectedConversationInfo?.id || '', this.draftMessage.length, first >>> 0, second >>> 0]);
+          },
+          canFillWechatDraft() {
+            return Boolean(this.selectedConversationInfo?.id && this.draftMessage.trim() && this.desktopSendCapabilities?.supports_draft && !this.calibratingInput);
+          },
+          canSendWechatDraft() {
+            return Boolean(this.canFillWechatDraft && this.desktopSendCapabilities?.supports_send && !this.draftSending && !this.sendPreviewLoading && !this.submittedDrafts[this.currentDraftKey]);
+          },
+          conversationByKey() {
+            return new Map(this.conversations.map(item => [item.key, item]));
+          },
+          selectedConversationInfo() {
+            return this.conversationByKey.get(this.selectedPerson) || null;
+          },
+          wechatStateAvailable() {
+            return this.wechatState?.available === true && !this.connectionError;
+          },
+          readSyncStatus() {
+            const result = this.readSyncResults[this.conversationIdentityKey(this.selectedPerson)];
+            if (!result) return '';
+            if (result.awaitingNative && this.unreadCount(this.selectedPerson) === 0) return '微信已确认已读';
+            return result.message || '';
+          },
+          selectedConversationIsGroup() {
+            return String(this.selectedConversationInfo?.id || '').endsWith('@chatroom') || this.groupMembers.length > 1 || this.messages.some(message => message.conversation_type === 'group');
+          },
+          analysisTargetLabel() {
+            if (!this.selectedPerson) return '选择会话，确定分析对象';
+            if (this.analysisScope === 'group_member') return `${this.selectedPerson} · ${this.groupMember || '请选择发言人'}`;
+            return `${this.selectedPerson}${this.selectedConversationIsGroup ? ' · 群体发言' : ''}`;
+          },
+          captureHelp() {
+            const capture = this.captureStatus;
+            if (this.connectionError) return '无法连接本地服务。恢复连接后会自动重试，已载入的消息仍可查看。';
+            if (capture?.last_error) return `采集器报告：${capture.last_error}`;
+            if (this.captureFreshness === 'stale') return '来源已经发生变化，但尚未确认读到对应的新消息。当前显示的是已读取记录，请比较来源更新与最新消息的时间。';
+            if (this.captureFreshness === 'unavailable') return '当前来源暂时无法读取，已有记录仍可查看。恢复可用来源后，工作台会重新确认消息更新。';
+            if (capture?.mode === 'partial_summary') return '当前来源只提供会话摘要，可能缺失正文或发送人；摘要不会当作完整消息展示。';
+            if (this.captureFreshness === 'live') return `${capture?.source_changed ? '已切换当前微信数据位置，' : ''}已经确认收到新消息。来源更新时间和实际读取到的最新消息时间分别显示在上方。`;
+            if (capture?.mode === 'full_messages') return '当前来源支持读取完整消息，但这不代表已经读到最新消息。正在等待新的消息确认，请以上方实际消息时间为准。';
+            return '本页显示已导入的记录。请从团团「从微信读取」添加数据库或聊天文件。';
+          },
+          captureFreshness() {
+            const capture = this.captureStatus;
+            if (this.connectionError || capture?.last_error) return 'unavailable';
+            const readable = Array.isArray(capture?.readable_shards) ? capture.readable_shards.length : capture?.readable_shards;
+            if (capture?.freshness_state === 'unavailable' || capture?.mode === 'unavailable' || capture?.running === false || (capture?.mode === 'full_messages' && readable === 0)) return 'unavailable';
+            if (capture?.freshness_state === 'stale' || (capture?.source_changed && capture?.freshness_state !== 'live') || (!capture?.freshness_state && this.sourceStatus?.source_stale)) return 'stale';
+            if (capture?.freshness_state === 'live' && capture?.mode === 'full_messages') return 'live';
+            return 'waiting';
+          },
+          filteredPeople() {
+            const keyword = this.keyword.trim().toLowerCase();
+            const matched = keyword
+              ? this.people.filter((person) => person.toLowerCase().includes(keyword))
+              : this.people;
+            const byLatest = (left, right) => {
+              const leftTime = String((this.previews[left] || {}).time || "");
+              const rightTime = String((this.previews[right] || {}).time || "");
+              return rightTime.localeCompare(leftTime) || left.localeCompare(right);
+            };
+            const category = person => this.isWechatPinned(person) ? 0 : this.isPinned(person) ? 1 : 2;
+            return matched.slice().sort((left, right) => {
+              const order = category(left) - category(right);
+              if (order) return order;
+              if (this.isWechatPinned(left)) {
+                const rank = person => {
+                  const value = this.conversationByKey.get(person)?.pin_order;
+                  return typeof value === 'number' && Number.isFinite(value) ? value : Number.MAX_SAFE_INTEGER;
+                };
+                const pinOrder = rank(left) - rank(right);
+                if (pinOrder) return pinOrder;
+              }
+              return byLatest(left, right);
+            });
+          },
+          selectedPersona() {
+            return this.personas.find((item) => item.id === this.selectedPersonaId) || null;
+          },
+          providerLabel() {
+            const option = this.providerOptions.find((item) => item.value === this.provider);
+            return option ? option.label : this.provider;
+          },
+          dataPartial() {
+            return Boolean(this.sourceStatus && this.sourceStatus.source_partial);
+          },
+          dataStale() {
+            if (this.captureFreshness === 'live' && this.captureStatus?.source_changed) return false;
+            return Boolean(
+              this.captureFreshness !== 'live' ||
+              this.sourceStatus &&
+              (this.sourceStatus.source_stale || this.sourceStatus.source_partial)
+            );
+          },
+          dataStatusLabel() {
+            if (this.connectionError) return `连接异常 · ${this.connectionError}`;
+            if (this.captureStatus?.last_error) return '采集异常 · 正在显示已读取记录';
+            if (this.captureFreshness === 'stale') return '来源已更新 · 尚未读到最新消息';
+            if (this.captureFreshness === 'unavailable') return '当前来源不可读取 · 显示已读取记录';
+            if (this.captureStatus?.mode === "partial_summary") return "仅会话摘要 · 消息内容可能不完整";
+            if (this.captureFreshness === 'live') return this.captureStatus?.source_changed ? '已切换当前微信数据位置' : '已确认收到新消息';
+            if (this.captureStatus?.mode === 'full_messages') return '可读取完整消息 · 等待新消息确认';
+            if (!this.sourceStatus) return "正在读取数据状态";
+            const last = this.formatCompactTime(this.sourceStatus.last_message_time);
+            if (this.sourceStatus.sync_state === "in_progress") {
+              return "正在刷新本机记录";
+            }
+            if (this.sourceStatus.sync_state === "unchanged_partial") {
+              return last ? `未读到新增消息 · 当前截至 ${last}` : "未读到新增消息";
+            }
+            if (this.sourceStatus.source_stale) {
+              return last
+                ? `${this.dataPartial ? "发现新数据 · 可读取分片截至" : "发现新数据 · 当前截至"} ${last}`
+                : "发现微信新数据";
+            }
+            if (this.dataPartial) {
+              return last ? `已更新本机记录 · 当前截至 ${last}` : "已导入部分记录";
+            }
+            const mode = this.sourceStatus.live_session_capture_enabled ? "等待确认消息更新" : "导入文件模式";
+            return last ? `${mode} · 数据截至 ${last}` : mode;
+          },
+          dataStatusDetail() {
+            if (!this.sourceStatus && !this.captureStatus) return "";
+            const sourceAt = this.captureStatus?.source_latest_at || this.sourceStatus?.source_message_latest_at || this.sourceStatus?.source_latest_at || this.sourceStatus?.source_session_latest_at;
+            const messageAt = this.captureStatus?.observed_message_latest_at || this.sourceStatus?.last_message_time;
+            return `来源更新：${this.formatHealthTime(sourceAt)}\n最新消息：${this.formatHealthTime(messageAt)}`;
+          },
+          dataStatusTitle() {
+            return [this.dataStatusLabel, this.dataStatusDetail].filter(Boolean).join("\n");
+          },
+          conversationTimeRange() {
+            const last = this.messages[this.messages.length - 1];
+            return last && last.time ? `最新至 ${this.formatCompactTime(last.time)}` : "暂无消息";
+          },
+          providerOptions() {
+            const providers = this.capabilities && this.capabilities.providers;
+            if (!providers || typeof providers !== "object") {
+              return [
+                { value: "deepseek", label: "DeepSeek API", enabled: true },
+                { value: "cursor", label: "Cursor Agent", enabled: true },
+                { value: "codex", label: "Codex CLI", enabled: true },
+                { value: "ollama", label: "本地 Ollama / Qwen", enabled: true },
+              ];
+            }
+            return Object.entries(providers).map(([value, config]) => ({
+              value,
+              label: providerDisplayName(value, config),
+              enabled: config && config.enabled !== false,
+            }));
+          },
+          analysisScopeLabel() {
+            const labels = {
+              conversation: "只使用当前会话中对方的发言。群聊画像需要选择具体成员；未确认身份的消息不会用于人物画像。",
+              global_sender: "跨会话召回同一发送人的发言；存在同名歧义时，请选择具体会话和成员。",
+              group_member: "只使用当前群聊中选定成员的发言，适合分析群里的某个人。",
+            };
+            return labels[this.analysisScope] || "";
+          },
+          liveAlertEngineLabel() {
+            const state = this.liveAlertEngine;
+            if (!state) return "正在读取预警状态";
+            if (state.analyzing) return "正在联动分析最新消息";
+            if (state.pending_conversations) return `等待聚合 ${state.pending_conversations} 个会话`;
+            if (state.last_error) return `上次分析失败：${state.last_error}`;
+            if (state.last_analyzed_at) return `上次分析 ${this.formatCompactTime(state.last_analyzed_at)}`;
+            return state.running ? "监听中" : "预警引擎未启动";
+          },
+        },
+        mounted() {
+          this._disposed = false;
+          document.addEventListener("click", this.closeContextMenus);
+          this.loadPreferences();
+          this.loadSendGuards();
+          this.loadCapabilities();
+          this.loadMediaCapabilities();
+          this.loadMyPersona();
+          this.loadPeople();
+          this.loadLiveAlerts({ silent: true });
+          this.recoverPersonaJob();
+          if (this.appView === "personas") this.loadPersonas();
+          this.refreshIcons();
+          this.startEventStream();
+          this._desktopBridgeReady = () => this.loadSendCapabilities();
+          window.addEventListener('pywebviewready', this._desktopBridgeReady);
+          this.loadSendCapabilities();
+          this.scheduleRefresh();
+        },
+        beforeUnmount() {
+          this._disposed = true;
+          document.removeEventListener("click", this.closeContextMenus);
+          window.removeEventListener('pywebviewready', this._desktopBridgeReady);
+          this.eventStream?.close();
+          for (const timer of this._mediaTimers?.values() || []) window.clearTimeout(timer);
+          if (this.activeVoiceElement) this.activeVoiceElement.pause();
+          if (this.refreshTimer) {
+            window.clearTimeout(this.refreshTimer);
+          }
+          if (this.personaJobTimer) {
+            window.clearTimeout(this.personaJobTimer);
+          }
+        },
+        watch: {
+          appView: "savePreferences",
+          assistantOpen: "savePreferences",
+          csvPath() {
+            this._conversationCache?.clear();
+            this.csvFingerprint = "";
+            this.messagesFingerprint = "";
+            this.sourceStatus = null;
+            this.captureStatus = null;
+            this.messages = [];
+            this.people = [];
+            this.conversations = [];
+            this.wechatState = null;
+            this.avatarFailures = {};
+            this.readSyncResults = {};
+            this.previews = {};
+            ++this.selectionVersion;
+            ++this.messageRequestVersion;
+            this.loadingMessages = false;
+            this.loadingOlderMessages = false;
+            this.invalidateAnalysis();
+            this.loadingMyPersona = false;
+            this.loadMyPersona();
+          },
+          provider: "savePreferences",
+          deep: "savePreferences",
+          selectedPerson: "savePreferences",
+          activeTool: "savePreferences",
+          analysisScope: "invalidateAnalysis",
+          groupMember: "invalidateAnalysis",
+          autoRefresh: "savePreferences",
+          pinnedPeople: {
+            handler: "savePreferences",
+            deep: true,
+          },
+        },
+        methods: {
+          async loadMediaCapabilities() {
+            try { this.mediaCapabilities = await this.request('/api/media-capabilities'); }
+            catch (_) { this.mediaCapabilities = null; }
+          },
+          mediaKey(message, person = this.selectedPerson) {
+            return JSON.stringify([this.csvPath, person, message.message_id || message.id || message.page_key]);
+          },
+          mediaState(message) { return this.mediaJobs[this.mediaKey(message)] || null; },
+          mediaEvidenceNotice(evidence) {
+            const unresolved = (evidence || []).filter(item => ['pending', 'queued', 'running', 'unavailable', 'failed', 'error'].includes(item.status));
+            if (!unresolved.length) return '';
+            if (unresolved.every(item => ['queued', 'running'].includes(item.metadata?.background_status))) return '媒体仍在后台识别，完成后重新生成建议。';
+            return '部分媒体尚未识别，可先查看或识别附件，再重新生成建议。';
+          },
+          mediaEvidenceStatusLabel(status) {
+            return ({ ready: '已提取', partial: '仅提取部分内容', pending: '尚未识别', queued: '等待识别', running: '识别中', unavailable: '内容不可用', failed: '识别失败', error: '识别失败' })[status] || '尚未确认';
+          },
+          mediaStateLabel(state) {
+            if (['queued', 'running'].includes(state.status)) return state.useVision ? '正在使用已配置 AI 理解所选画面' : '正在本机提取内容';
+            if (state.result?.status === 'ready') return '已提取内容 · 请核对识别结果';
+            return '未能完整提取内容';
+          },
+          mediaMethodLabel(method) {
+            if (String(method || '').includes('codex_vision')) return '本机提取 + 已配置 AI 画面理解';
+            return ({ windows_ocr: '本机图像文字识别', windows_speech: '本机语音转写', exported_transcript: '原记录语音转写', video_frame_ocr: '视频取样文字识别', sampled_video_frames: '视频取样内容识别', source_text: '原始文字' })[method] || method || '本机内容提取';
+          },
+          inspectTextMessage(message) {
+            this.translateText = this.displayMessageContent(message);
+            this.selectedMessageKeys = [];
+            this.activeTool = 'translate';
+            this.assistantOpen = true;
+          },
+          async analyzeMediaMessage(message, useVision = false) {
+            if (!this.selectedPerson || !message.message_id) return;
+            if (useVision && !this.mediaCapabilities?.visual_description_configured) return;
+            const key = this.mediaKey(message);
+            if (['queued', 'running'].includes(this.mediaJobs[key]?.status)) return;
+            this.mediaJobs[key] = { status: 'queued', messageId: message.message_id, useVision: Boolean(useVision) };
+            try {
+              const job = await this.request('/api/media-analysis', { method: 'POST', body: JSON.stringify({ person: this.selectedPerson, csv_path: this.csvPath || null, message_ids: [message.message_id], use_vision: Boolean(useVision) }) });
+              if (!job.id) throw new Error('本机处理任务未返回有效标识');
+              this.mediaJobs[key] = { ...this.mediaJobs[key], jobId: job.id, status: job.status || 'queued' };
+              this.pollMediaJob(key, job.id);
+            } catch (error) { this.mediaJobs[key] = { ...this.mediaJobs[key], status: 'failed', error: error.message }; }
+          },
+          async pollMediaJob(key, jobId) {
+            if (this._disposed || this.mediaJobs[key]?.jobId !== jobId) return;
+            try {
+              const job = await this.request(`/api/media-analysis/${encodeURIComponent(jobId)}`);
+              if (this._disposed || this.mediaJobs[key]?.jobId !== jobId) return;
+              const result = (job.results || []).find(item => item.message_id === this.mediaJobs[key].messageId) || (job.results || [])[0];
+              this.mediaJobs[key] = { ...this.mediaJobs[key], status: job.status, result, error: job.error || '' };
+              if (['queued', 'running'].includes(job.status)) {
+                this._mediaTimers ||= new Map();
+                this._mediaTimers.set(key, window.setTimeout(() => this.pollMediaJob(key, jobId), 1000));
+              }
+            } catch (error) { this.mediaJobs[key] = { ...this.mediaJobs[key], status: 'failed', error: `读取识别进度失败：${error.message}` }; }
+          },
+          startEventStream() {
+            if (!window.EventSource || this.eventStream) return;
+            this.eventStream = new window.EventSource('/api/events');
+            this.eventStream.addEventListener('messages', () => {
+              if (this.autoRefresh && !this.loadingPeople && !this.loadingMessages && !this.loadingOlderMessages) this.autoRefreshTick();
+            });
+            // EventSource reconnects itself; periodic reads remain the fallback.
+          },
+          async loadSendCapabilities() {
+            const api = window.pywebview?.api;
+            this.desktopBridgeReady = Boolean(api?.get_send_capabilities);
+            if (!this.desktopBridgeReady) return;
+            try { this.desktopSendCapabilities = await api.get_send_capabilities(); }
+            catch (error) { this.desktopSendCapabilities = { supports_draft: false, supports_send: false, message: `微信连接检查失败：${error.message || error}` }; }
+          },
+          async copyDraft() {
+            try { await navigator.clipboard.writeText(this.draftMessage); this.draftActionStatus = '草稿已复制，尚未发送'; }
+            catch (error) { this.draftActionStatus = `复制失败：${error.message}`; }
+          },
+          async calibrateWechatInput() {
+            const api = window.pywebview?.api;
+            const target = this.selectedConversationInfo;
+            if (!api?.calibrate_wechat_input || !target?.id || this.calibratingInput) return;
+            this.calibratingInput = true;
+            this.draftActionStatus = `请在微信打开「${target.name || target.key}」，把鼠标移到消息输入框内并按 F8；40 秒内有效，此操作不会发送消息。`;
+            try {
+              const result = await api.calibrate_wechat_input({ conversation: target.key, conversation_id: target.id });
+              this.draftActionStatus = result.message || '未收到校准结果';
+              await this.loadSendCapabilities();
+            } catch (error) { this.draftActionStatus = `校准失败：${error.message || error}`; }
+            finally { this.calibratingInput = false; }
+          },
+          async prepareDraftSend() {
+            if (!this.loadSendGuards() || !this.canSendWechatDraft) return;
+            const api = window.pywebview?.api, target = this.selectedConversationInfo, text = this.draftMessage;
+            if (!api?.preview_wechat_send) { this.draftActionStatus = '当前版本无法提供发送前会话预览，请更新桌面软件或复制草稿'; return; }
+            this.sendPreviewLoading = true;
+            this.draftActionStatus = '正在获取当前微信会话预览，尚未发送…';
+            try {
+              const preview = await api.preview_wechat_send({ text, conversation: target.key, conversation_id: target.id });
+              if (!preview.ok) throw new Error(preview.message || '无法获取可核对的微信窗口');
+              if (!preview.preview_id || preview.conversation_id !== target.id || !String(preview.image || '').startsWith('data:image/png;base64,')) throw new Error('微信会话预览不完整，未发送');
+              if (this.selectedConversationInfo?.id !== target.id || this.draftMessage !== text) throw new Error('选择的会话或草稿已变化，请重新核对');
+              this.sendPreview = { ...preview, text };
+              this.sendPreviewOpen = true;
+              this.draftActionStatus = '请在预览中确认聊天对象；确认前不会写入或发送。';
+            } catch (error) { this.draftActionStatus = error.message || String(error); }
+            finally { this.sendPreviewLoading = false; }
+          },
+          async confirmDraftSend() {
+            const preview = this.sendPreview;
+            if (!preview || this.selectedConversationInfo?.id !== preview.conversation_id || this.draftMessage !== preview.text) {
+              this.sendPreviewOpen = false; this.draftActionStatus = '会话或草稿已变化，请重新核对预览'; return;
+            }
+            this.sendPreviewOpen = false;
+            await this.performDraftAction('send', preview.preview_id);
+          },
+          async performDraftAction(action, previewId = '') {
+            const api = window.pywebview?.api;
+            const target = this.selectedConversationInfo;
+            if (!['draft', 'send'].includes(action) || this.draftSending || !target?.id || !this.draftMessage.trim()) return;
+            if (action === 'send' && !previewId) { this.draftActionStatus = '请先核对当前微信会话预览，再确认发送'; return; }
+            if (action === 'send' && !this.loadSendGuards()) return;
+            if (action === 'send' && !this.canSendWechatDraft) return;
+            if (action === 'draft' && !this.canFillWechatDraft) return;
+            const method = action === 'send' ? 'send_wechat_text' : 'insert_wechat_text';
+            if (!api?.[method]) { this.draftActionStatus = '当前版本没有可用的微信发送桥接，请复制草稿'; return; }
+            const text = this.draftMessage;
+            const draftKey = this.currentDraftKey;
+            const requestId = window.crypto?.randomUUID?.() || `draft-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+            this.draftSending = true;
+            this.draftActionStatus = '正在核验微信会话与草稿内容…';
+            try {
+              if (action === 'send') {
+                this.submittedDrafts[draftKey] = { requestId, status: 'pending', createdAt: Date.now() };
+                try { this.saveSendGuards(); }
+                catch (_) { delete this.submittedDrafts[draftKey]; this.draftActionStatus = '无法保存发送检查记录，未执行发送。请检查本机存储。'; return; }
+              }
+              const result = await api[method]({ text, conversation: target.key, conversation_id: target.id, request_id: requestId, preview_id: previewId });
+              if (action === 'send') {
+                if (['rejected', 'busy', 'draft_unknown', 'draft_ready'].includes(result.status)) delete this.submittedDrafts[draftKey];
+                else this.submittedDrafts[draftKey] = { requestId, status: result.status || 'unknown', attemptId: result.attempt_id, createdAt: Date.now() };
+                this.saveSendGuards();
+              }
+              if (result.status === 'observed' && this.selectedConversationInfo?.id === target.id && this.draftMessage === text) this.draftMessage = '';
+              this.draftActionStatus = result.message || '未能确认微信操作结果，请查看微信';
+              // Submitting a native send is not a delivery receipt; preserve the draft.
+              if (result.status === 'submitted' && this.autoRefresh) this.autoRefreshTick();
+            } catch (error) {
+              if (action === 'send') {
+                this.submittedDrafts[draftKey] = { ...(this.submittedDrafts[draftKey] || {}), requestId, status: 'unknown', createdAt: Date.now() };
+                try { this.saveSendGuards(); } catch (_) { /* The pre-invocation pending guard remains persisted. */ }
+              }
+              this.draftActionStatus = `操作结果未确认，请先查看微信，勿重复发送：${error.message || error}`;
+            } finally { this.draftSending = false; }
+          },
+          loadSendGuards() {
+            try {
+              const stored = JSON.parse(localStorage.getItem('wechat-workbench-send-guards-v1') || '{}');
+              if (!stored || typeof stored !== 'object' || Array.isArray(stored)) throw new Error('invalid send records');
+              this.submittedDrafts = { ...this.submittedDrafts, ...stored };
+              return true;
+            } catch (_) { this.draftActionStatus = '发送检查记录无法读取，已停止发送；请先查看微信核对此前发送结果'; return false; }
+          },
+          saveSendGuards() {
+            localStorage.setItem('wechat-workbench-send-guards-v1', JSON.stringify(this.submittedDrafts));
+          },
+          allowDraftResend() {
+            if (this.draftSending || !this.loadSendGuards()) return;
+            const key = this.currentDraftKey, previous = this.submittedDrafts[key];
+            delete this.submittedDrafts[key];
+            try { this.saveSendGuards(); this.draftActionStatus = '已解除这段草稿的重复发送保护；再次点击发送才会发出。'; }
+            catch (_) { if (previous) this.submittedDrafts[key] = previous; this.draftActionStatus = '无法更新本机发送检查记录，仍保留重复发送保护'; }
+          },
+          formatHealthTime(value) {
+            if (!value) return '尚未确认';
+            const date = typeof value === 'number' ? new Date(value < 1e12 ? value * 1000 : value) : new Date(String(value).replace(' ', 'T'));
+            if (Number.isNaN(date.getTime())) return '尚未确认';
+            return date.toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+          },
+          openRetention() {
+            this.retentionOpen = true;
+            this.loadRetention();
+          },
+          async loadRetention() {
+            const version = ++this.retentionRequestVersion;
+            this.loadingRetention = true;
+            this.retentionError = '';
+            this.retainedItems = [];
+            try {
+              const params = new URLSearchParams({ kind: this.retentionKind, limit: '1000' });
+              if (this.retentionConversation) params.set('conversation', this.retentionConversation);
+              const data = await this.request(`/api/retained-assets?${params}`);
+              if (version !== this.retentionRequestVersion) return;
+              this.retainedItems = data.items || [];
+              this.retentionConversations = data.conversations || [];
+              this.retentionTotal = data.total || 0;
+              this.retentionPlayable = data.playable || 0;
+            } catch (error) {
+              if (version === this.retentionRequestVersion) this.retentionError = error.message;
+            } finally {
+              if (version === this.retentionRequestVersion) this.loadingRetention = false;
+            }
+          },
+          invalidateAnalysis() {
+            ++this.analysisVersion;
+            this.profileResult = "";
+            this.dictionaryResult = "";
+            this.translateObject = null;
+            this.chatResult = null;
+            this.aiError = "";
+            this.loadingAnalyze = this.loadingDictionary = this.loadingTranslate = this.loadingChat = false;
+            this.savePreferences();
+          },
+          scheduleRefresh() {
+            if (this._disposed) return;
+            this.refreshTimer = window.setTimeout(async () => {
+              try {
+                if (this.autoRefresh && !this.loadingPeople && !this.loadingMessages && !this.loadingOlderMessages) {
+                  await this.autoRefreshTick();
+                }
+              } finally {
+                this.scheduleRefresh();
+              }
+            }, document.hidden ? 5000 : 1000);
+          },
+          refreshIcons() {
+            this.$nextTick(() => {
+              if (window.lucide) {
+                window.lucide.createIcons({ attrs: { "stroke-width": 1.8 } });
+              }
+            });
+          },
+          openLiveAlerts() {
+            this.activeTool = "alerts";
+            this.loadLiveAlerts({ silent: true });
+          },
+          async loadLiveAlerts(options = {}) {
+            const requestVersion = ++this.alertRequestVersion;
+            const conversation = this.alertsAllConversations ? "" : this.selectedPerson;
+            this.alertPollInFlight = true;
+            if (!options.silent) this.loadingLiveAlerts = true;
+            try {
+              const params = new URLSearchParams();
+              if (!this.alertsAllConversations && this.selectedPerson) {
+                params.set("conversation", this.selectedPerson);
+              }
+              params.set("limit", "100");
+              const data = await this.request(`/api/live-alerts?${params.toString()}`);
+              if (requestVersion !== this.alertRequestVersion || conversation !== (this.alertsAllConversations ? "" : this.selectedPerson)) return;
+              this.liveAlerts = Array.isArray(data.items) ? data.items : [];
+              this.liveAlertNewCount = Number(data.new_count || 0);
+              this.liveAlertEngine = data.engine || null;
+              this.refreshIcons();
+            } catch (error) {
+              if (!options.silent) ElementPlus.ElMessage.error(error.message);
+              else console.warn("刷新实时预警失败", error);
+            } finally {
+              if (requestVersion === this.alertRequestVersion) {
+                this.loadingLiveAlerts = false;
+                this.alertPollInFlight = false;
+              }
+            }
+          },
+          async analyzeCurrentConversation() {
+            if (!this.selectedPerson) return;
+            this.loadingLiveAlertAnalysis = true;
+            try {
+              await this.request("/api/live-alerts/analyze", {
+                method: "POST",
+                body: JSON.stringify({ conversation: this.selectedPerson }),
+              });
+              ElementPlus.ElMessage.success("已加入实时分析队列");
+              window.setTimeout(() => this.loadLiveAlerts({ silent: true }), 500);
+            } catch (error) {
+              ElementPlus.ElMessage.error(error.message);
+            } finally {
+              this.loadingLiveAlertAnalysis = false;
+            }
+          },
+          async updateLiveAlert(alert, status) {
+            try {
+              await this.request(`/api/live-alerts/${encodeURIComponent(alert.id)}`, {
+                method: "PATCH",
+                body: JSON.stringify({ status }),
+              });
+              await this.loadLiveAlerts({ silent: true });
+            } catch (error) {
+              ElementPlus.ElMessage.error(error.message);
+            }
+          },
+          alertImpactLabel(value) {
+            return { positive: "正向", negative: "负向", neutral: "中性", mixed: "正负混合" }[value] || "未判断";
+          },
+          alertUrgencyLabel(value) {
+            return { critical: "立即处理", high: "高优先级", medium: "中优先级", low: "低优先级", none: "无需处理" }[value] || "未判断";
+          },
+          preferenceKey() {
+            return "wechat-distill-preferences:v1";
+          },
+          loadPreferences() {
+            try {
+              const raw = window.localStorage.getItem(this.preferenceKey());
+              if (!raw) return;
+              const preferences = JSON.parse(raw);
+              this.csvPath = preferences.csvPath || "";
+              this.appView = preferences.appView || "chat";
+              this.assistantOpen = preferences.assistantOpen !== false;
+              this.provider = preferences.provider || "codex";
+              this.deep = Boolean(preferences.deep);
+              this.selectedPerson = preferences.selectedPerson || "";
+              this.activeTool = preferences.activeTool || "alerts";
+              this.analysisScope = preferences.analysisScope || "conversation";
+              this.groupMember = preferences.groupMember || "";
+              this.autoRefresh = preferences.autoRefresh !== false;
+              this.pinnedPeople = Array.isArray(preferences.pinnedPeople) ? preferences.pinnedPeople : [];
+              this.legacyPinSource = preferences.legacyPinSource ?? this.csvPath;
+            } catch (error) {
+              console.warn("读取本地偏好失败", error);
+            }
+          },
+          savePreferences() {
+            const preferences = {
+              csvPath: this.csvPath,
+              appView: this.appView,
+              assistantOpen: this.assistantOpen,
+              provider: this.provider,
+              deep: this.deep,
+              selectedPerson: this.selectedPerson,
+              activeTool: this.activeTool,
+              analysisScope: this.analysisScope,
+              groupMember: this.groupMember,
+              autoRefresh: this.autoRefresh,
+              pinnedPeople: this.pinnedPeople,
+              legacyPinSource: this.legacyPinSource,
+            };
+            window.localStorage.setItem(this.preferenceKey(), JSON.stringify(preferences));
+          },
+          shortName(name) {
+            return (name || "?").trim().slice(0, 1).toUpperCase();
+          },
+          formatCompactTime(value) {
+            const text = String(value || "").trim();
+            const match = text.match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/);
+            if (!match) return text;
+            const date = `${Number(match[2])}月${Number(match[3])}日`;
+            return match[4] ? `${date} ${match[4]}:${match[5]}` : date;
+          },
+          formatMessageTime(value) {
+            const text = String(value || "").trim();
+            const match = text.match(/[ T](\d{2}):(\d{2})(?::\d{2})?/);
+            return match ? `${match[1]}:${match[2]}` : text;
+          },
+          sessionTimeLabel(value) {
+            const text = String(value || "").trim();
+            const match = text.match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/);
+            if (!match) return text;
+            const now = new Date();
+            const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+            const day = `${match[1]}-${match[2]}-${match[3]}`;
+            if (day === today && match[4]) return `${match[4]}:${match[5]}`;
+            if (Number(match[1]) === now.getFullYear()) return `${match[2]}-${match[3]}`;
+            return `${match[1]}-${match[2]}`;
+          },
+          messageDayKey(value) {
+            const text = String(value || "").trim();
+            const match = text.match(/^(\d{4})-(\d{2})-(\d{2})/);
+            return match ? `${match[1]}-${match[2]}-${match[3]}` : text;
+          },
+          messageDayLabel(value) {
+            const key = this.messageDayKey(value);
+            const match = key.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+            return match ? `${match[1]}年${Number(match[2])}月${Number(match[3])}日` : key;
+          },
+          isNewDay(index) {
+            if (index <= 0) return true;
+            return this.messageDayKey(this.messages[index].time) !== this.messageDayKey(this.messages[index - 1].time);
+          },
+          isTextType(value) {
+            return ["", "1", "1.0", "text", "文本", "文字", "消息", "普通消息"].includes(String(value || "").toLowerCase());
+          },
+          isImageType(value) {
+            return ["image", "图片"].includes(String(value || "").trim().toLowerCase());
+          },
+          isVideoType(value) {
+            return ["video", "视频"].includes(String(value || "").trim().toLowerCase());
+          },
+          isVoiceType(value) {
+            return ["voice", "audio", "语音"].includes(String(value || "").trim().toLowerCase());
+          },
+          isMediaType(value) {
+            return this.isImageType(value) || this.isVideoType(value) || this.isVoiceType(value);
+          },
+          mediaIcon(value) {
+            if (this.isImageType(value)) return "image";
+            if (this.isVideoType(value)) return "video";
+            return "audio-lines";
+          },
+          mediaPlaceholder(message) {
+            const type = this.isImageType(message.type) ? "图片" : this.isVideoType(message.type) ? "视频" : "语音";
+            if (this.isVoiceType(message.type) && message.media_pending_decryption) {
+              return "没有可预览的语音原件";
+            }
+            return `${type}文件尚未解析`;
+          },
+          markMediaFailed(message) {
+            message.media_failed = true;
+            this.refreshIcons();
+          },
+          mediaCaption(message) {
+            const content = String((message && message.content) || "").trim();
+            const duration = Number(message && message.duration_seconds);
+            const durationText = Number.isFinite(duration) && duration > 0 ? `${duration.toFixed(duration % 1 ? 1 : 0)} 秒` : "";
+            const normalized = content.replace(/^\[(?:图片|视频|语音|image|video|voice)\]$/i, "").trim();
+            return [this.isVoiceType(message.type) ? "" : durationText, normalized].filter(Boolean).join(" · ");
+          },
+          voiceDurationLabel(message) {
+            const duration = Number(message && message.duration_seconds);
+            return Number.isFinite(duration) && duration > 0 ? `${duration.toFixed(duration % 1 ? 1 : 0)} 秒` : "语音消息";
+          },
+          messageBubbleTitle(message) {
+            if (message.is_partial) return "摘要可能不完整，请核对来源原文";
+            if (this.selectionMode) return "点击选择或取消选择";
+            if (this.isVoiceType(message.type)) return "点击播放或暂停语音；右键打开菜单";
+            return "右键打开消息菜单";
+          },
+          handleBubbleClick(message, index, event) {
+            if (this.selectionMode) {
+              this.toggleMessageSelection(message, index);
+              return;
+            }
+            if (!this.isVoiceType(message.type)) return;
+            const audio = event.currentTarget.querySelector("audio");
+            if (!audio) return;
+            const key = this.messageSelectionKey(message, index);
+            if (this.activeVoiceElement && this.activeVoiceElement !== audio) {
+              this.activeVoiceElement.pause();
+              this.activeVoiceElement.currentTime = 0;
+            }
+            if (!audio.paused) {
+              audio.pause();
+              this.playingVoiceKey = "";
+              return;
+            }
+            this.activeVoiceElement = audio;
+            audio.play().then(() => {
+              this.playingVoiceKey = key;
+              this.refreshIcons();
+            }).catch(() => {
+              ElementPlus.ElMessage.error("语音播放失败，请重新同步后再试");
+            });
+          },
+          isVoicePlaying(message, index) {
+            return this.playingVoiceKey === this.messageSelectionKey(message, index);
+          },
+          voicePlaybackEnded(message, index) {
+            if (this.isVoicePlaying(message, index)) this.playingVoiceKey = "";
+            this.activeVoiceElement = null;
+            this.refreshIcons();
+          },
+          displayMessageContent(message) {
+            const content = String((message && message.content) || "").trim();
+            if (this.isTextType(message && message.type)) return content;
+            const type = String((message && message.type) || "\u9644\u4ef6").trim();
+            const isRawXml = /^(?:<\?xml|<msg\b)/i.test(content);
+            const hasControlCharacters = /[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(content);
+            return !content || isRawXml || hasControlCharacters ? `[${type}]` : content;
+          },
+          isPinned(person) {
+            return this.pinnedPeople.includes(this.localPinKey(person));
+          },
+          conversationIdentityKey(person) {
+            const conversation = this.conversationByKey.get(person);
+            return JSON.stringify([this.csvPath, conversation?.id ? 'id' : 'key', conversation?.id || person]);
+          },
+          localPinKey(person) {
+            return `@pin:${this.conversationIdentityKey(person)}`;
+          },
+          migrateLocalPins() {
+            if (this.csvPath !== this.legacyPinSource) return;
+            this.pinnedPeople = [...new Set(this.pinnedPeople.filter(item => typeof item === 'string').map(item =>
+              item.startsWith('@pin:') || !this.people.includes(item) ? item : this.localPinKey(item)
+            ))];
+          },
+          isWechatPinned(person) {
+            const conversation = this.conversationByKey.get(person);
+            return this.wechatStateAvailable && conversation?.wechat_state_available === true && conversation.is_pinned === true;
+          },
+          togglePin(person) {
+            const key = this.localPinKey(person);
+            if (this.isPinned(person)) {
+              this.pinnedPeople = this.pinnedPeople.filter((item) => item !== key);
+            } else {
+              this.pinnedPeople = [key, ...this.pinnedPeople];
+            }
+          },
+          previewOf(person) {
+            return this.previews[person] || {};
+          },
+          unreadCount(person) {
+            const conversation = this.conversationByKey.get(person);
+            const count = conversation?.unread_count;
+            if (!this.wechatStateAvailable || conversation?.wechat_state_available !== true) return null;
+            return Number.isInteger(count) && count >= 0 ? count : null;
+          },
+          unreadLabel(person) {
+            const count = this.unreadCount(person);
+            return count > 99 ? "99+" : String(count);
+          },
+          conversationAvatarKey(person) {
+            return JSON.stringify([this.conversationIdentityKey(person), 'conversation', this.conversationByKey.get(person)?.avatar_url || '']);
+          },
+          conversationAvatar(person) {
+            const url = this.conversationByKey.get(person)?.avatar_url;
+            return url && !this.avatarFailures[this.conversationAvatarKey(person)] ? url : '';
+          },
+          messageAvatarKey(message) {
+            // Missing sender IDs must never borrow another same-name sender's image.
+            return JSON.stringify([this.csvPath, message.conversation_id || this.selectedConversationInfo?.id || this.selectedPerson,
+              'sender', message.sender_id || message.message_id || message.id || message.page_key, this.currentMessageAvatarUrl(message)]);
+          },
+          currentMessageAvatarUrl(message) {
+            const url = message.sender_avatar_url || '';
+            const scope = this.wechatState?.avatar_scope;
+            const revision = this.wechatState?.avatar_revision;
+            if (!scope || !revision || !url.startsWith('/api/avatar?')) return url;
+            const params = new URLSearchParams(url.slice('/api/avatar?'.length));
+            if (params.get('scope') !== scope) return url;
+            // A completed background download updates metadata, not message
+            // history. Retry the exact same identity/scope with its new version.
+            params.set('v', revision);
+            return `/api/avatar?${params.toString()}`;
+          },
+          messageAvatar(message) {
+            const url = this.currentMessageAvatarUrl(message);
+            return url && !this.avatarFailures[this.messageAvatarKey(message)] ? url : '';
+          },
+          avatarLoadFailed(event) {
+            const key = event?.currentTarget?.dataset?.avatarKey;
+            if (key) this.avatarFailures = { ...this.avatarFailures, [key]: true };
+          },
+          formatList(value) {
+            if (!value) return "暂无";
+            return Array.isArray(value) ? value.join(" / ") : value;
+          },
+          formatDimensionCounts(value) {
+            if (!value || typeof value !== "object") return "暂无";
+            return Object.entries(value)
+              .map(([name, count]) => `${name} ${count} 条`)
+              .join("；");
+          },
+          bigFiveLabel(value) {
+            return ({
+              openness: "开放性",
+              conscientiousness: "尽责性",
+              extraversion: "外向性",
+              agreeableness: "宜人性",
+              emotional_stability: "情绪稳定性",
+            })[value] || value;
+          },
+          formatTraitEstimate(value) {
+            if (!value || typeof value !== "object") return String(value || "未知");
+            return `${value.level || "未知"} · 置信度 ${value.confidence || "未知"}${value.reason ? ` · ${value.reason}` : ""}`;
+          },
+          query() {
+            return this.csvPath ? `?csv_path=${encodeURIComponent(this.csvPath)}` : "";
+          },
+          async request(url, options = {}) {
+            const controller = new AbortController();
+            const isRead = !options.method || options.method === "GET";
+            const timeout = isRead ? window.setTimeout(() => controller.abort(), 20000) : null;
+            try {
+            const response = await fetch(url, {
+              cache: "no-store",
+              signal: controller.signal,
+              ...options,
+              headers: { "Content-Type": "application/json", ...options.headers },
+            });
+            const text = await response.text();
+            let data = {};
+            try {
+              data = text ? JSON.parse(text) : {};
+            } catch (error) {
+              data = { detail: text || response.statusText || "请求失败" };
+            }
+            if (!response.ok) {
+              throw new Error(data.detail || "请求失败");
+            }
+            return data;
+            } catch (error) {
+              if (error.name === "AbortError") throw new Error("读取超时，请检查服务连接");
+              throw error;
+            } finally {
+              if (timeout) window.clearTimeout(timeout);
+            }
+          },
+          async loadCapabilities() {
+            try {
+              const data = await this.request("/api/capabilities");
+              this.capabilities = data;
+              const available = this.providerOptions.filter((item) => item.enabled !== false);
+              if (available.length && !available.some((item) => item.value === this.provider)) {
+                this.provider = data.default_provider || available[0].value;
+              }
+            } catch (error) {
+              console.warn("读取能力配置失败", error);
+            }
+          },
+          async switchView(view) {
+            this.appView = view;
+            if (view === "personas") {
+              await Promise.all([this.loadPersonas(), this.recoverPersonaJob()]);
+            }
+            this.refreshIcons();
+          },
+          async loadPersonas() {
+            this.loadingPersonas = true;
+            try {
+              const data = await this.request("/api/personas");
+              this.personas = data.personas || [];
+              if (!this.personas.some((item) => item.id === this.selectedPersonaId)) {
+                this.selectedPersonaId = this.personas[0] ? this.personas[0].id : "";
+              }
+            } catch (error) {
+              ElementPlus.ElMessage.error(error.message);
+            } finally {
+              this.loadingPersonas = false;
+            }
+          },
+          async updatePersona(item) {
+            if (!item) return;
+            if (!item.is_mine) {
+              const source = item.source || {};
+              if (!source.person) {
+                ElementPlus.ElMessage.error("这份旧画像缺少来源会话，无法自动更新");
+                return;
+              }
+              this.personaAnalyzePerson = source.person;
+              this.personaAnalyzeMember = source.group_member || "";
+              await this.submitPersonaJob({
+                person: source.person,
+                csv_path: this.csvPath || null,
+                deep: this.deep,
+                provider: this.provider,
+                analysis_scope: source.analysis_scope || "conversation",
+                group_member: source.group_member || null,
+              });
+              return;
+            }
+            this.updatingPersonaId = item.id;
+            try {
+              await this.request("/api/my-persona", {
+                method: "POST",
+                body: JSON.stringify({
+                  csv_path: this.csvPath || null,
+                  deep: this.deep,
+                  provider: this.provider,
+                }),
+              });
+              await this.loadPersonas();
+              this.selectedPersonaId = item.id;
+              ElementPlus.ElMessage.success("人格画像已根据最新及历史消息更新");
+            } catch (error) {
+              ElementPlus.ElMessage.error(error.message);
+            } finally {
+              this.updatingPersonaId = "";
+            }
+          },
+          async loadPersonaAnalyzeMembers(person) {
+            this.personaAnalyzeMember = "";
+            this.personaAnalyzeMembers = [];
+            if (!person) return;
+            this.loadingPersonaMembers = true;
+            try {
+              const params = new URLSearchParams({ person });
+              if (this.csvPath) params.set("csv_path", this.csvPath);
+              const data = await this.request(`/api/conversation-members?${params.toString()}`);
+              if (person !== this.personaAnalyzePerson) return;
+              this.personaAnalyzeMembers = data.members || [];
+              if (this.personaAnalyzeMembers.length === 1) {
+                this.personaAnalyzeMember = this.personaAnalyzeMembers[0];
+              }
+            } catch (error) {
+              ElementPlus.ElMessage.error(error.message);
+            } finally {
+              this.loadingPersonaMembers = false;
+            }
+          },
+          async startPersonaAnalysis() {
+            if (!this.personaAnalyzePerson) return;
+            const isGroup = this.personaAnalyzeMembers.length > 1;
+            if (isGroup && !this.personaAnalyzeMember) {
+              ElementPlus.ElMessage.warning("请选择要分析的群聊成员");
+              return;
+            }
+            await this.submitPersonaJob({
+              person: this.personaAnalyzePerson,
+              csv_path: this.csvPath || null,
+              deep: this.deep,
+              provider: this.provider,
+              analysis_scope: isGroup ? "group_member" : "conversation",
+              group_member: isGroup ? this.personaAnalyzeMember : null,
+            });
+          },
+          async submitPersonaJob(payload) {
+            try {
+              const job = await this.request("/api/persona-jobs", {
+                method: "POST",
+                body: JSON.stringify(payload),
+              });
+              this.personaJob = job;
+              ElementPlus.ElMessage.success("已提交后台分析任务");
+              this.watchPersonaJob(job.id);
+              return job;
+            } catch (error) {
+              ElementPlus.ElMessage.error(error.message);
+              return null;
+            }
+          },
+          async recoverPersonaJob() {
+            try {
+              const data = await this.request("/api/persona-jobs");
+              const active = (data.jobs || []).find((job) => ["queued", "running"].includes(job.status));
+              if (active && (!this.personaJob || !["queued", "running"].includes(this.personaJob.status))) {
+                this.personaJob = active;
+                this.watchPersonaJob(active.id);
+              }
+            } catch (error) {
+              console.warn("读取后台画像任务失败", error);
+            }
+          },
+          watchPersonaJob(jobId) {
+            if (this.personaJobTimer) window.clearTimeout(this.personaJobTimer);
+            const poll = async () => {
+              try {
+                const job = await this.request(`/api/persona-jobs/${encodeURIComponent(jobId)}`);
+                this.personaJob = job;
+                if (job.status === "completed") {
+                  await this.loadPersonas();
+                  if (job.result_persona_id) this.selectedPersonaId = job.result_persona_id;
+                  ElementPlus.ElMessage.success("用户人格画像分析完成");
+                  return;
+                }
+                if (job.status === "failed") {
+                  ElementPlus.ElMessage.error(job.error || "人格画像分析失败");
+                  return;
+                }
+                this.personaJobTimer = window.setTimeout(poll, 1500);
+              } catch (error) {
+                console.warn("刷新画像任务进度失败", error);
+                this.personaJobTimer = window.setTimeout(poll, 3000);
+              }
+            };
+            poll();
+          },
+          personaJobTarget(job) {
+            if (!job) return "";
+            return job.group_member ? `${job.person} · ${job.group_member}` : job.person;
+          },
+          async loadMyPersona() {
+            const source = this.csvPath;
+            const requestVersion = ++this.myPersonaRequestVersion;
+            const stillCurrent = () => source === this.csvPath && requestVersion === this.myPersonaRequestVersion;
+            this.myPersonaExists = false;
+            this.myProfileResult = '';
+            this.myPersonaNotice = '';
+            try {
+              const data = await this.request(`/api/my-persona${this.query()}`);
+              if (!stillCurrent()) return;
+              this.myPersonaExists = Boolean(data.exists);
+              this.myProfileResult = data.exists && data.persona ? JSON.stringify(data.persona, null, 2) : "";
+              this.myPersonaNotice = data.message || (data.legacy_exists ? '旧画像未绑定当前数据来源，请重新生成后使用。' : '');
+              this.refreshIcons();
+            } catch (error) {
+              if (!stillCurrent()) return;
+              this.myPersonaNotice = '当前来源的画像状态读取失败，可稍后重试。';
+              console.warn("读取我的人格画像失败", error);
+            }
+          },
+          async loadPeople(options = {}) {
+            if (this.loadingPeople) return false;
+            const source = this.csvPath;
+            this.loadingPeople = true;
+            try {
+              const data = await this.request(`/api/people${this.query()}`);
+              if (source !== this.csvPath) return false;
+              const selectedId = this.selectedConversationInfo?.id || "";
+              const nextConversations = data.conversations || [];
+              const nextById = new Map(nextConversations.filter(item => item.id).map(item => [item.id, item]));
+              const sameIdentity = selectedId ? nextById.get(selectedId) : null;
+              // Labels may change when a contact is renamed or a duplicate arrives.
+              // Invalidate cached label keys before one can belong to another ID.
+              if (this.conversations.some(item => item.id && nextById.get(item.id)?.key !== item.key)) {
+                this._conversationCache?.clear();
+              }
+              this.people = data.people || [];
+              this.conversations = nextConversations;
+              this.wechatState = data.wechat_state || null;
+              if (options.refreshStatus !== false) this.avatarFailures = {};
+              this.previews = data.previews || {};
+              this.localSenderName = data.local_sender || this.localSenderName;
+              this.migrateLocalPins();
+              if (selectedId && (!sameIdentity || sameIdentity.key !== this.selectedPerson)) {
+                this.messages = [];
+                if (sameIdentity && this.people.includes(sameIdentity.key)) {
+                  if (await this.selectPerson(sameIdentity.key) === false) return false;
+                } else {
+                  // A known ID disappearing must never select somebody with its old name.
+                  this.selectedPerson = "";
+                  ++this.selectionVersion;
+                  ++this.messageRequestVersion;
+                  this.loadingMessages = this.loadingOlderMessages = false;
+                  this.messageTotal = 0;
+                  this.hasOlderMessages = false;
+                  this.olderMessageCursor = "";
+                  this.groupMembers = [];
+                  this.liveAlerts = [];
+                  this.liveAlertNewCount = 0;
+                  this.invalidateAnalysis();
+                }
+              } else if (this.selectedPerson && this.people.includes(this.selectedPerson)) {
+                if (options.refreshMessages !== false && !this.loadingMessages) {
+                  if (this.messages.length) {
+                    const refreshed = await Promise.all([
+                      this.loadGroupMembers(this.selectedPerson, this.selectionVersion),
+                      this.loadMessages({
+                        person: this.selectedPerson,
+                        selectionVersion: this.selectionVersion,
+                        silent: true,
+                        keepPosition: true,
+                      }),
+                    ]);
+                    if (refreshed[1] === false) return false;
+                  } else {
+                    if (await this.selectPerson(this.selectedPerson) === false) return false;
+                  }
+                }
+              } else if (this.people.length) {
+                if (await this.selectPerson(this.filteredPeople[0] || this.people[0]) === false) return false;
+              }
+              if (options.refreshStatus !== false) {
+                this.refreshCsvFingerprint();
+              }
+              return true;
+            } catch (error) {
+              if (source === this.csvPath) this.wechatState = null;
+              ElementPlus.ElMessage.error(error.message);
+              return false;
+            } finally {
+              this.loadingPeople = false;
+            }
+          },
+          async refreshCsvFingerprint() {
+            if (this.statusInFlight) return;
+            this.statusInFlight = true;
+            const source = this.csvPath;
+            this.lastStatusAt = Date.now();
+            try {
+              const status = await this.request(`/api/status${this.query()}`);
+              if (source !== this.csvPath) return;
+              this.sourceStatus = status;
+            } catch (error) {
+              console.warn("刷新 CSV 状态失败", error);
+            } finally {
+              this.statusInFlight = false;
+            }
+          },
+          async autoRefreshTick() {
+            if (this.refreshInFlight) return;
+            this.refreshInFlight = true;
+            const source = this.csvPath;
+            try {
+              if (this.activeTool === "alerts" && !this.alertPollInFlight && Date.now() - this.lastAlertPollAt >= 3000) {
+                this.lastAlertPollAt = Date.now();
+                this.loadLiveAlerts({ silent: true });
+              }
+              if (Date.now() - this.lastStatusAt >= 15000) this.refreshCsvFingerprint();
+              const status = await this.request(`/api/live-state${this.query()}`);
+              if (source !== this.csvPath) return;
+              this.connectionError = "";
+              this.captureStatus = status.capture || null;
+              const now = Date.now();
+              const nextFingerprint = status.fingerprint || `${status.mtime}:${status.size}:${status.live_capture_mtime || 0}`;
+              if (nextFingerprint !== this.csvFingerprint) {
+                const onlyStateChanged = Boolean(status.messages_fingerprint && this.messagesFingerprint && status.messages_fingerprint === this.messagesFingerprint);
+                if (await this.loadPeople({ refreshStatus: false, refreshMessages: !onlyStateChanged }) && source === this.csvPath) {
+                  this.csvFingerprint = nextFingerprint;
+                  this.messagesFingerprint = status.messages_fingerprint || '';
+                }
+                return;
+              }
+              // Retry a complete export only when no live session bridge is
+              // available.  With the bridge enabled, manual export remains
+              // available for recovering encrypted/missing shards.
+              const sourceStatus = this.sourceStatus || {};
+              const retryWindow = sourceStatus.sync_state === "unchanged_partial" ? 600000 : 300000;
+              if (
+                sourceStatus.source_stale &&
+                !sourceStatus.live_session_capture_enabled &&
+                !this.loadingExport &&
+                now - this.lastAutoSyncAt >= retryWindow
+              ) {
+                this.lastAutoSyncAt = now;
+                this.autoSyncFromWeChat();
+              }
+            } catch (error) {
+              this.connectionError = error.message;
+              console.warn("自动刷新失败", error);
+            } finally {
+              this.refreshInFlight = false;
+            }
+          },
+          async autoSyncFromWeChat() {
+            this.loadingExport = true;
+            try {
+              const data = await this.request("/api/export-csv", {
+                method: "POST",
+                body: JSON.stringify({ person: null, automatic: true }),
+              });
+              if (data.sync_state === "in_progress") return;
+              this.csvPath = data.target_csv || "data/chat.csv";
+              if (data.logical_changed) {
+                await this.loadPeople();
+              } else {
+                await this.refreshCsvFingerprint();
+              }
+            } catch (error) {
+              console.warn("刷新本机记录失败", error);
+            } finally {
+              this.loadingExport = false;
+            }
+          },
+          async userSelectPerson(person) {
+            // This is the sole read-sync entry point. Restores, polls and preloads
+            // call selectPerson directly and never alter WeChat read state.
+            const source = this.csvPath;
+            const target = this.conversationByKey.get(person);
+            const scope = this.wechatState?.scope || null;
+            const identityKey = this.conversationIdentityKey(person);
+            await this.selectPerson(person);
+            if (source !== this.csvPath || scope !== (this.wechatState?.scope || null) || this.selectedPerson !== person || this.selectedConversationInfo?.id !== target?.id) return;
+            if (this.unreadCount(person) === 0) return;
+            const setResult = result => { this.readSyncResults = { ...this.readSyncResults, [identityKey]: result }; };
+            const api = window.pywebview?.api;
+            if (!target?.id) { setResult({ message: '缺少稳定身份标识，未修改微信已读状态' }); return; }
+            if (!scope) { setResult({ message: '当前来源尚未与微信确认，未修改已读状态' }); return; }
+            if (!api?.mark_wechat_read || this.desktopSendCapabilities?.supports_mark_read === false) {
+              setResult({ message: '当前连接无法同步微信已读，请在微信中打开此会话' }); return;
+            }
+            if (this.readSyncInFlight || this.draftSending || this.calibratingInput) {
+              setResult({ message: '另一个微信操作正在进行，当前未修改已读状态' }); return;
+            }
+            this.readSyncInFlight = true;
+            setResult({ message: '正在核对微信会话，等待实际已读状态…' });
+            try {
+              const result = await api.mark_wechat_read({ conversation_id: target.id, conversation: target.key,
+                csv_path: source || null, source_format: this.sourceFormat || null, scope });
+              const awaitingNative = ['activated', 'pending', 'confirmed', 'observed'].includes(result?.status)
+                || (result?.status === 'unknown' && result?.native_action === true);
+              setResult({ awaitingNative, message: result?.message || (awaitingNative ? '已请求打开微信会话，等待微信确认已读…' : '未能确认微信已读，请在微信中查看') });
+              if (source === this.csvPath) await this.loadPeople({ refreshStatus: false, refreshMessages: false });
+            } catch (error) {
+              setResult({ message: `微信已读状态未确认：${error.message || error}` });
+            } finally {
+              this.readSyncInFlight = false;
+            }
+          },
+          async selectPerson(person) {
+            if (!person) return;
+            if (person === this.selectedPerson && this.messages.length) return true;
+            if (this.selectedPerson) this.draftsByConversation[`${this.csvPath}\u0001${this.selectedPerson}`] = this.draftMessage;
+            this.draftMessage = this.draftsByConversation[`${this.csvPath}\u0001${person}`] || '';
+            this.draftActionStatus = '';
+            this._conversationCache ||= new Map();
+            if (this.selectedPerson && this.messages.length) {
+              const cacheKey = `${this.csvPath}\u0001${this.selectedPerson}`;
+              this._conversationCache.delete(cacheKey);
+              this._conversationCache.set(cacheKey, {
+                messages: this.messages.slice(), total: this.messageTotal,
+                cursor: this.olderMessageCursor, hasMore: this.hasOlderMessages,
+              });
+              if (this._conversationCache.size > 8) this._conversationCache.delete(this._conversationCache.keys().next().value);
+            }
+            const cached = this._conversationCache.get(`${this.csvPath}\u0001${person}`);
+            if (this.activeVoiceElement) this.activeVoiceElement.pause();
+            this.activeVoiceElement = null;
+            this.playingVoiceKey = "";
+            this.selectionMode = false;
+            this.closeContextMenus();
+            const selectionVersion = ++this.selectionVersion;
+            this.selectedPerson = person;
+            this.messages = cached ? cached.messages.slice() : [];
+            this.selectedMessageKeys = [];
+            this.messageTotal = cached?.total || 0;
+            this.olderMessageCursor = cached?.cursor || "";
+            this.hasOlderMessages = Boolean(cached?.hasMore);
+            this.loadingMessages = false;
+            this.loadingOlderMessages = false;
+            this.lastChatScrollTop = 0;
+            this.historyLoadArmed = false;
+            this.groupMembers = [];
+            this.groupMember = "";
+            this.profileResult = "";
+            this.dictionaryResult = "";
+            this.translateObject = null;
+            this.chatResult = null;
+            this.aiError = "";
+            this.loadingAnalyze = false;
+            this.loadingDictionary = false;
+            this.loadingTranslate = false;
+            this.loadingChat = false;
+            this.liveAlerts = [];
+            this.liveAlertNewCount = 0;
+            if (cached) this.scrollChatToBottom();
+            const loaded = await Promise.all([
+              this.loadGroupMembers(person, selectionVersion),
+              this.loadMessages({ person, selectionVersion, silent: Boolean(cached), keepPosition: Boolean(cached) }),
+              this.loadLiveAlerts({ silent: true }),
+            ]);
+            return loaded[1];
+          },
+          async loadGroupMembers(person, selectionVersion = this.selectionVersion) {
+            const source = this.csvPath;
+            try {
+              const params = new URLSearchParams({ person });
+              if (this.csvPath) params.set("csv_path", this.csvPath);
+              const data = await this.request(`/api/conversation-members?${params.toString()}`);
+              if (selectionVersion !== this.selectionVersion || person !== this.selectedPerson || source !== this.csvPath) return;
+              this.groupMembers = data.members || [];
+              if (this.groupMember && !this.groupMembers.includes(this.groupMember)) {
+                this.groupMember = "";
+              }
+            } catch (error) {
+              if (selectionVersion === this.selectionVersion && person === this.selectedPerson) {
+                this.groupMembers = [];
+              }
+            }
+          },
+          async loadMessages(options = {}) {
+            const source = this.csvPath;
+            const person = options.person || this.selectedPerson;
+            if (!person) return;
+            const selectionVersion = options.selectionVersion ?? this.selectionVersion;
+            const requestVersion = ++this.messageRequestVersion;
+            const { silent = false, keepPosition = false, before = "" } = options;
+            const chatBody = this.$refs.chatBody;
+            const wasNearBottom = !chatBody || chatBody.scrollHeight - chatBody.scrollTop - chatBody.clientHeight <= 120;
+            if (!silent) {
+              this.loadingMessages = true;
+            }
+            try {
+              const params = new URLSearchParams({ person, limit: "60" });
+              if (before) params.set("before", before);
+              if (this.csvPath) params.set("csv_path", this.csvPath);
+              const data = await this.request(`/api/messages?${params.toString()}`);
+              if (
+                requestVersion !== this.messageRequestVersion ||
+                selectionVersion !== this.selectionVersion ||
+                source !== this.csvPath ||
+                person !== this.selectedPerson
+              ) return;
+              const oldLast = this.messages[this.messages.length - 1];
+              const incoming = data.messages || [];
+              if (before) {
+                const existingKeys = new Set(this.messages.map((message) => message.page_key));
+                this.messages = [...incoming.filter((message) => !existingKeys.has(message.page_key)), ...this.messages];
+              } else if (keepPosition && this.messages.length > incoming.length && incoming.some(message => this.messages.some(existing => existing.page_key === message.page_key))) {
+                const incomingByKey = new Map(incoming.map((message) => [message.page_key, message]));
+                this.messages = this.messages.map((message) => incomingByKey.get(message.page_key) || message);
+                const knownKeys = new Set(this.messages.map((message) => message.page_key));
+                this.messages.push(...incoming.filter((message) => !knownKeys.has(message.page_key)));
+              } else {
+                this.messages = incoming;
+              }
+              this.messageTotal = Number(data.total || this.messages.length);
+              if (!before && !(keepPosition && this.messages.length > incoming.length)) {
+                this.hasOlderMessages = Boolean(data.has_more);
+                this.olderMessageCursor = data.next_cursor || "";
+              }
+              const last = this.messages[this.messages.length - 1];
+              if (last) {
+                this.previews[person] = {
+                  ...this.previewOf(person),
+                  time: last.time,
+                  content: last.content,
+                };
+              }
+              const hasNewLastMessage = !oldLast || !last || oldLast.page_key !== last.page_key;
+              if (!keepPosition || (hasNewLastMessage && wasNearBottom)) {
+                this.scrollChatToBottom();
+              }
+              this.refreshIcons();
+              return true;
+            } catch (error) {
+              if (!silent && selectionVersion === this.selectionVersion && person === this.selectedPerson) {
+                ElementPlus.ElMessage.error(error.message);
+              }
+              return false;
+            } finally {
+              if (!silent && requestVersion === this.messageRequestVersion) {
+                this.loadingMessages = false;
+              }
+            }
+          },
+          scrollChatToBottom() {
+            this.$nextTick(() => {
+              const el = this.$refs.chatBody;
+              if (el) {
+                el.scrollTop = el.scrollHeight;
+                this.lastChatScrollTop = el.scrollTop;
+                this.historyLoadArmed = true;
+              }
+            });
+          },
+          handleChatScroll(event) {
+            const currentTop = event.target.scrollTop;
+            const movedUp = currentTop < this.lastChatScrollTop;
+            this.lastChatScrollTop = currentTop;
+            if (currentTop > 160) this.historyLoadArmed = true;
+            if (this.historyLoadArmed && movedUp && currentTop <= 80 && !this.loadingMessages) {
+              this.historyLoadArmed = false;
+              this.loadOlderMessages();
+            }
+          },
+          async loadOlderMessages() {
+            const source = this.csvPath;
+            if (!this.selectedPerson || !this.hasOlderMessages || !this.olderMessageCursor || this.loadingOlderMessages) return;
+            this.historyLoadArmed = false;
+            const person = this.selectedPerson;
+            const selectionVersion = this.selectionVersion;
+            const requestVersion = ++this.messageRequestVersion;
+            const cursor = this.olderMessageCursor;
+            const el = this.$refs.chatBody;
+            const previousHeight = el ? el.scrollHeight : 0;
+            const previousTop = el ? el.scrollTop : 0;
+            this.loadingOlderMessages = true;
+            this.refreshIcons();
+            try {
+              const params = new URLSearchParams({ person, limit: "60", before: cursor });
+              if (this.csvPath) params.set("csv_path", this.csvPath);
+              const data = await this.request(`/api/messages?${params.toString()}`);
+              if (
+                requestVersion !== this.messageRequestVersion ||
+                selectionVersion !== this.selectionVersion ||
+                source !== this.csvPath ||
+                person !== this.selectedPerson
+              ) return;
+              const existingKeys = new Set(this.messages.map((message) => message.page_key));
+              const older = (data.messages || []).filter((message) => !existingKeys.has(message.page_key));
+              this.messages = [...older, ...this.messages];
+              this.messageTotal = Number(data.total || this.messages.length);
+              this.hasOlderMessages = Boolean(data.has_more);
+              this.olderMessageCursor = data.next_cursor || "";
+              this.$nextTick(() => {
+                if (!el) return;
+                el.scrollTop = previousTop + (el.scrollHeight - previousHeight);
+                this.lastChatScrollTop = el.scrollTop;
+              });
+              this.refreshIcons();
+            } catch (error) {
+              if (selectionVersion !== this.selectionVersion || person !== this.selectedPerson) return;
+              if (error.message.includes("游标已失效")) {
+                await this.loadMessages({ person, selectionVersion, keepPosition: false });
+              } else {
+                ElementPlus.ElMessage.error(error.message);
+              }
+            } finally {
+              if (selectionVersion === this.selectionVersion) this.loadingOlderMessages = false;
+            }
+          },
+          messageSelectionKey(message, index) {
+            return message.page_key || [message.time, message.sender, message.type, message.content, index].join("\u0001");
+          },
+          isMessageSelected(message, index) {
+            return this.selectedMessageKeys.includes(this.messageSelectionKey(message, index));
+          },
+          toggleMessageSelection(message, index) {
+            if (!this.selectionMode) return;
+            const key = this.messageSelectionKey(message, index);
+            if (this.selectedMessageKeys.includes(key)) {
+              this.selectedMessageKeys = this.selectedMessageKeys.filter((item) => item !== key);
+            } else {
+              this.selectedMessageKeys = [...this.selectedMessageKeys, key];
+            }
+          },
+          clearMessageSelection() {
+            this.selectedMessageKeys = [];
+          },
+          exitSelectionMode() {
+            this.selectionMode = false;
+            this.selectedMessageKeys = [];
+          },
+          openMessageMenu(message, index, event) {
+            const width = 150;
+            const height = 78;
+            this.sessionMenu.visible = false;
+            this.messageMenu = {
+              visible: true,
+              x: Math.min(event.clientX, window.innerWidth - width - 8),
+              y: Math.min(event.clientY, window.innerHeight - height - 8),
+              message,
+              index,
+            };
+            this.refreshIcons();
+          },
+          closeMessageMenu() {
+            if (this.messageMenu.visible) this.messageMenu.visible = false;
+          },
+          openSessionMenu(person, event) {
+            const width = 150;
+            const height = 46;
+            this.messageMenu.visible = false;
+            this.sessionMenu = {
+              visible: true,
+              x: Math.max(8, Math.min(event.clientX, window.innerWidth - width - 8)),
+              y: Math.max(8, Math.min(event.clientY, window.innerHeight - height - 8)),
+              person,
+            };
+            this.refreshIcons();
+          },
+          closeContextMenus() {
+            this.closeMessageMenu();
+            if (this.sessionMenu.visible) this.sessionMenu.visible = false;
+          },
+          toggleSessionPinFromMenu() {
+            const person = this.sessionMenu.person;
+            this.sessionMenu.visible = false;
+            if (!person) return;
+            this.togglePin(person);
+            this.savePreferences();
+          },
+          enterSelectionFromMenu() {
+            const { message, index } = this.messageMenu;
+            this.messageMenu.visible = false;
+            if (!message || index < 0) return;
+            this.selectionMode = true;
+            const key = this.messageSelectionKey(message, index);
+            if (!this.selectedMessageKeys.includes(key)) {
+              this.selectedMessageKeys = [...this.selectedMessageKeys, key];
+            }
+          },
+          async copyContextMessage() {
+            const message = this.messageMenu.message;
+            this.messageMenu.visible = false;
+            if (!message) return;
+            const text = message.transcript || this.displayMessageContent(message);
+            try {
+              await navigator.clipboard.writeText(text);
+              ElementPlus.ElMessage.success("消息已复制");
+            } catch (_) {
+              ElementPlus.ElMessage.error("复制失败");
+            }
+          },
+          selectedMessageText() {
+            const selected = new Set(this.selectedMessageKeys);
+            return this.messages
+              .map((message, index) => ({ message, index }))
+              .filter(({ message, index }) => selected.has(this.messageSelectionKey(message, index)))
+              .map(({ message }) => `[${message.time || "未知时间"}] ${message.sender}: ${this.displayMessageContent(message)}`)
+              .join("\n");
+          },
+          selectedMessageIds() {
+            const selected = new Set(this.selectedMessageKeys);
+            return [...new Set(this.messages
+              .filter((message, index) => selected.has(this.messageSelectionKey(message, index)))
+              .map(message => String(message.message_id || '').trim())
+              .filter(Boolean))];
+          },
+          useSelectedMessages(tool) {
+            const text = this.selectedMessageText();
+            if (!text) return;
+            if (tool === "chat") {
+              this.chatMessage = text;
+              this.activeTool = "chat";
+            } else {
+              this.translateText = text;
+              this.activeTool = "translate";
+            }
+          },
+          useDraftForChat() {
+            this.chatMessage = this.draftMessage;
+            this.activeTool = "chat";
+          },
+          async handleUploadSuccess(response) {
+            this.csvPath = response.path || "data/chat.csv";
+            this.selectedPerson = "";
+            this.messages = [];
+            this.previews = {};
+             const labels = { csv: "CSV", json: "JSON", jsonl: "JSONL" };
+             ElementPlus.ElMessage.success(`${labels[response.source_format] || "聊天文件"} 上传成功，正在读取联系人`);
+            await this.loadPeople();
+          },
+          handleUploadError(error) {
+            ElementPlus.ElMessage.error(error.message || "聊天文件上传失败");
+          },
+          async exportFromWeChat() {
+            this.loadingExport = true;
+            try {
+              const data = await this.request("/api/export-csv", {
+                method: "POST",
+                body: JSON.stringify({ person: null }),
+              });
+              this.csvPath = data.target_csv || "data/chat.csv";
+              if (data.logical_changed) {
+                this.selectedPerson = "";
+                this.messages = [];
+                this.previews = {};
+                ElementPlus.ElMessage.success(`已同步 ${data.added_rows || 0} 条新消息，正在刷新联系人`);
+                await this.loadPeople();
+              } else if (data.sync_state === "unchanged_partial") {
+                ElementPlus.ElMessage.warning(data.sync_message || "没有读到新增消息，仍有消息分片未读取");
+                await this.refreshCsvFingerprint();
+              } else {
+                ElementPlus.ElMessage.info(data.sync_message || "没有读到新增消息");
+                await this.refreshCsvFingerprint();
+              }
+            } catch (error) {
+              ElementPlus.ElMessage.error(error.message);
+            } finally {
+              this.loadingExport = false;
+            }
+          },
+          payload(extra = {}) {
+            return JSON.stringify({
+              person: this.selectedPerson,
+              csv_path: this.csvPath || null,
+              deep: this.deep,
+              provider: this.provider,
+              analysis_scope: this.analysisScope,
+              group_member: this.groupMember || null,
+              ...extra,
+            });
+          },
+          async runAnalyze() {
+            const selectionVersion = this.selectionVersion;
+            const analysisVersion = this.analysisVersion;
+            const stillCurrent = () => selectionVersion === this.selectionVersion && analysisVersion === this.analysisVersion;
+            this.loadingAnalyze = true;
+            this.aiError = "";
+            try {
+              const job = await this.submitPersonaJob(JSON.parse(this.payload()));
+              if (!stillCurrent()) return;
+              if (!job) return;
+              this.profileResult = "已提交后台分析，可在人格画像页面查看进度。";
+            } catch (error) {
+              if (!stillCurrent()) return;
+              this.profileResult = `分析失败：${error.message}`;
+              this.aiError = error.message;
+              ElementPlus.ElMessage.error(error.message);
+            } finally {
+              if (stillCurrent()) this.loadingAnalyze = false;
+            }
+          },
+          async runMyPersona() {
+            const source = this.csvPath;
+            const requestVersion = ++this.myPersonaRequestVersion;
+            const stillCurrent = () => source === this.csvPath && requestVersion === this.myPersonaRequestVersion;
+            this.loadingMyPersona = true;
+            this.aiError = "";
+            try {
+              const data = await this.request("/api/my-persona", {
+                method: "POST",
+                body: JSON.stringify({
+                  csv_path: this.csvPath || null,
+                  deep: this.deep,
+                  provider: this.provider,
+                }),
+              });
+              if (!stillCurrent()) return;
+              this.myPersonaExists = true;
+              this.myPersonaNotice = '';
+              this.myProfileResult = JSON.stringify(data.persona, null, 2);
+              ElementPlus.ElMessage.success("我的人格画像已生成并保存");
+            } catch (error) {
+              if (!stillCurrent()) return;
+              this.aiError = error.message;
+              ElementPlus.ElMessage.error(error.message);
+            } finally {
+              if (stillCurrent()) this.loadingMyPersona = false;
+            }
+          },
+          async runDictionary() {
+            const selectionVersion = this.selectionVersion;
+            const analysisVersion = this.analysisVersion;
+            const stillCurrent = () => selectionVersion === this.selectionVersion && analysisVersion === this.analysisVersion;
+            this.loadingDictionary = true;
+            this.aiError = "";
+            try {
+              const data = await this.request("/api/dictionary", { method: "POST", body: this.payload() });
+              if (!stillCurrent()) return;
+              this.dictionaryResult = JSON.stringify(data.dictionary, null, 2);
+              ElementPlus.ElMessage.success(`已生成 ${this.selectedPerson} 的表达词典`);
+            } catch (error) {
+              if (!stillCurrent()) return;
+              this.dictionaryResult = `生成失败：${error.message}`;
+              this.aiError = error.message;
+              ElementPlus.ElMessage.error(error.message);
+            } finally {
+              if (stillCurrent()) this.loadingDictionary = false;
+            }
+          },
+          async runTranslate() {
+            const selectionVersion = this.selectionVersion;
+            const analysisVersion = this.analysisVersion;
+            const stillCurrent = () => selectionVersion === this.selectionVersion && analysisVersion === this.analysisVersion;
+            this.loadingTranslate = true;
+            this.aiError = "";
+            try {
+              const text = this.selectedMessageText() || this.translateText;
+              this.translateText = text;
+              const result = await this.request("/api/translate", {
+                method: "POST",
+                body: this.payload({ text, message_ids: this.selectedMessageIds() }),
+              });
+              if (stillCurrent()) this.translateObject = result;
+            } catch (error) {
+              if (!stillCurrent()) return;
+              this.aiError = error.message;
+              ElementPlus.ElMessage.error(error.message);
+            } finally {
+              if (stillCurrent()) this.loadingTranslate = false;
+            }
+          },
+          async runChat() {
+            const selectionVersion = this.selectionVersion;
+            const analysisVersion = this.analysisVersion;
+            const stillCurrent = () => selectionVersion === this.selectionVersion && analysisVersion === this.analysisVersion;
+            this.loadingChat = true;
+            this.aiError = "";
+            try {
+              const message = this.selectedMessageText() || this.chatMessage;
+              this.chatMessage = message;
+              const result = await this.request("/api/chat", {
+                method: "POST",
+                body: this.payload({ message, message_ids: this.selectedMessageIds() }),
+              });
+              if (stillCurrent()) this.chatResult = result;
+            } catch (error) {
+              if (!stillCurrent()) return;
+              this.aiError = error.message;
+              ElementPlus.ElMessage.error(error.message);
+            } finally {
+              if (stillCurrent()) this.loadingChat = false;
+            }
+          },
+        },
+      }).use(ElementPlus).mount("#app");
+    </script>
+  </body>
+</html>

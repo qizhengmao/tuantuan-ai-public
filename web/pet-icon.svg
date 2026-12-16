@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <title>团团 AI</title>
+  <desc>第三版：团团与紧凑的圆角 AI 字标组合；I 去除横杠，与 A 统一笔画、收紧字距，眼睛与重叠边缘镂空见底。</desc>
+  <defs>
+    <linearGradient id="green" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="512">
+      <stop stop-color="#06D771"/>
+      <stop offset="1" stop-color="#05C45D"/>
+    </linearGradient>
+    <path id="round-a" fill-rule="evenodd" d="M246 346L285 239Q288 230 299 230Q310 230 313 239L352 346Q356 358 344 358H337Q329 358 326 350L318 328H280L272 350Q269 358 261 358H254Q242 358 246 346ZM289 302H309L299 270Z"/>
+    <path id="round-i" d="M382 230Q398 230 398 246V342Q398 358 382 358Q366 358 366 342V246Q366 230 382 230Z"/>
+    <mask id="overlap-cutout" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
+      <rect width="512" height="512" fill="white"/>
+      <use href="#round-a" transform="translate(-6 26)" fill="black" stroke="black" stroke-width="18" stroke-linejoin="round"/>
+    </mask>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#green)"/>
+  <g transform="translate(36 0)">
+  <!-- The eye, mouth and A overlap cutouts reveal the same background. -->
+  <g mask="url(#overlap-cutout)">
+  <path transform="translate(8 70) scale(3)" fill="#fff" fill-rule="evenodd" d="
+    M16 72C4 60 13 40 28 36C29 19 52 15 62 27C78 22 91 36 86 49C103 64 88 87 73 87H30C18 88 11 80 16 72Z
+    M33 56a4 6 0 1 0 8 0a4 6 0 1 0-8 0Z
+    M60 56a4 6 0 1 0 8 0a4 6 0 1 0-8 0Z
+    M43 66Q50 73 58 66V70Q50 78 43 70Z"/>
+  </g>
+  <!-- Rounded outlines, independent of installed fonts. -->
+  <g transform="translate(-6 26)">
+    <use href="#round-a" fill="white"/>
+    <use href="#round-i" fill="white"/>
+  </g>
+  </g>
+</svg>
